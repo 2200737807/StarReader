@@ -1,8 +1,6 @@
 package io.legado.app.utils
 
 import android.content.Context
-import com.google.firebase.FirebaseApp
-import com.google.firebase.analytics.FirebaseAnalytics
 import io.legado.app.domain.gateway.OtherSettingsGateway
 import org.koin.core.context.GlobalContext
 
@@ -23,20 +21,6 @@ object FirebaseManager {
     }
 
     private fun applyState(context: Context, enabled: Boolean) {
-        if (enabled) {
-            if (FirebaseApp.getApps(context).isEmpty()) {
-                FirebaseApp.initializeApp(context)
-            }
-            FirebaseAnalytics.getInstance(context).setAnalyticsCollectionEnabled(true)
-        } else {
-            try {
-                if (FirebaseApp.getApps(context).isNotEmpty()) {
-                    FirebaseAnalytics.getInstance(context).setAnalyticsCollectionEnabled(false)
-                    FirebaseApp.getInstance().delete()
-                }
-            } catch (_: Exception) {
-                // 忽略异常
-            }
-        }
+        // Star Reader 不接入上游 Firebase 遥测，也不上传阅读与设备数据。
     }
 }

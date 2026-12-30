@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "499897677610",
-    "project_id": "kyoyamakazusa-2ad42",
-    "storage_bucket": "kyoyamakazusa-2ad42.firebasestorage.app"
+    "project_number": "000000000000",
+    "project_id": "star-reader-local",
+    "storage_bucket": "star-reader-local.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:499897677610:android:8515a1e32b7b544ec09053",
+        "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
         "android_client_info": {
-          "package_name": "io.legato.kazusa"
+          "package_name": "com.starreader.app"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAaA79qTqF3S67JUVnUK7pdWx3Y3-sbOZI"
+          "current_key": "star-reader-placeholder-key"
         }
       ],
       "services": {
@@ -26,15 +26,15 @@
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:499897677610:android:f3b742fbea52bbfec09053",
+        "mobilesdk_app_id": "1:000000000000:android:0000000000000000000001",
         "android_client_info": {
-          "package_name": "io.legato.kazusa.debug"
+          "package_name": "com.starreader.app.debug"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAaA79qTqF3S67JUVnUK7pdWx3Y3-sbOZI"
+          "current_key": "star-reader-placeholder-key"
         }
       ],
       "services": {
