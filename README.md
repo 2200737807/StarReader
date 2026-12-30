@@ -1,29 +1,103 @@
-# Star Reader (Clean Edition)
+# Star Reader
 
-面向手机与平板的独立墨水屏阅读器，纯线条文字 UI、零动画、黑白高对比。
-本分支为**从零建立的全新工程**（包名 `com.starreader.app`），不依赖 MD3 基座、UI 子模块与任何重型运行时。
+面向手机与平板的**独立墨水屏阅读器**。纯线条文字 UI、零动画、黑白高对比，从零构建，不继承任何旧工程代码。
 
-## 保留能力
+> 本分支（`clean`）是全新独立工程，包名 `com.starreader.app`。仓库的 `main` 分支为基于 `legado-with-MD3` 改造的首版，两者**不共享代码、不共享构建链**，互不影响。
 
-- 书架：列表 / 网格 / 紧凑三种布局，平板双栏自适应；书籍备注、已读/未读智能伴生分组
-- 阅读器：TXT / EPUB、章节目录、净化替换规则、字号与行距、书签、手柄与翻页器按键
-- 书源订阅与发现：兼容阅读（Legado）书源 JSON 结构与订阅 URL，支持搜索与发现页
-- 阅读记录：时间轴事件与章节维度统计
-- 漫画：图片页阅读、双页、高对比
-- 有声书：系统 TTS 朗读、语速与播放控制
-- 四语：简体中文 / English / 日本語 / 한국어 + 跟随系统，91 条界面词条四语全覆盖
-- 主题：纸白 / 反色两套，纯黑白线条描边
+---
 
-## 明确删减
+## 设计原则
 
-RSS 订阅、AI 对话与设置、Web 服务与内置管理页、气泡识别与翻译、实验室开关、
-Firebase 遥测、有声书多角色规则与歌词、Haze/Backdrop/Capsule 模糊与动态玻璃、
-ONNX/ML Kit 本地推理、Cronet、Ktor Server、Glide 双图片栈、主题市场。
+墨水屏设备的瓶颈通常不在「画多少像素」，而在「触发多少次整屏刷新」与「低功耗 SoC 上的 Compose 重组开销」。因此本工程采用以下硬约束：
 
-## 构建
+- 纯黑白配色，仅「纸白 / 反色」两套主题；无灰阶渐变、无模糊、无玻璃态
+- 1dp 实线描边，零圆角、零阴影、零动画、无点击波纹
+- 静态列表与懒加载，避免动态封面、滚动特效与预测性返回动画
+- 单一图片栈（Coil 3），不混用双栈；无本地 AI 推理、无后台常驻服务
 
-GitHub Actions 在推送到 `clean` 分支时自动产出 Debug APK；也可本地执行 `./gradlew assembleDebug`（JDK 21）。
+---
 
-## 许可
+## 已实现功能
 
-GPL-3.0。详见 `LICENSE` 与 `NOTICE`。
+| 模块 | 能力 |
+|---|---|
+| 书架 | 列表 / 网格 / 紧凑三种布局，平板双栏自适应；书籍备注；智能伴生分组（全部 / 未读 / 已读） |
+| 阅读器 | TXT 与 EPUB 解析分章、目录跳转、进度保存、书签、字号与行距调节、净化替换规则（正则，每章显示前生效） |
+| 书源与发现 | 导入阅读（Legado）书源 JSON、添加订阅链接、启用/停用与连通性测试；发现页与已启用书源内搜索 |
+| 阅读记录 | 时间轴事件流 + 章节维度统计，展示今日与累计数据 |
+| 漫画 | 图片页阅读、双页模式、高对比（二值化）模式 |
+| 有声书 | 调用系统 TTS 朗读，支持播放/暂停/停止与语速调节 |
+| 翻页控制 | 触屏翻页，以及手柄与翻页器按键映射（DPAD、PAGE_UP/DOWN、音量键、L1/R1、BUTTON_1–4） |
+| 界面语言 | 简体中文 / English / 日本語 / 한국어 + 跟随系统；91 条界面词条四语 100% 对齐 |
+| 主题 | 纸白 / 反色两套，纯黑白线条 |
+
+---
+
+## 明确不包含
+
+按精简目标移除，且**不从旧工程引入对应依赖**：
+
+- RSS 订阅、AI 对话与 AI 设置、内置 Web 服务与管理页
+- 漫画气泡识别与翻译配置、实验室实验性开关
+- Firebase Analytics / Performance 与一切遥测上报
+- 有声书多角色规则与歌词视图
+- Haze 模糊 / Backdrop / Capsule / 动态玻璃与主题市场
+- ONNX / ML Kit 本地推理、Cronet、Ktor Server、Glide + Coil 双图片栈、Room
+
+---
+
+## 技术栈与构建基线
+
+- Kotlin 2.4.21 + Jetpack Compose（Compose BOM 2026.09.00 / Material3 1.5.0-beta01）
+- Android Gradle Plugin 9.5.3，JDK 21，compileSdk 37.2 / minSdk 26 / targetSdk 37
+- 运行时依赖仅：OkHttp 5.5.0、Jsoup 1.16.2、Coil 3.6.3、Kotlinx Serialization / Coroutines
+- 权限仅声明 `INTERNET` 与 `ACCESS_NETWORK_STATE`
+
+**当前基线**（云编译实测）：Debug APK 约 13.6 MB / 76 个包内条目，从零构建约 2 分 15 秒。
+
+### 云编译
+
+推送到 `clean` 分支自动触发 `.github/workflows/build-star-reader.yml`，也可在 Actions 页面手动运行 `Build Star Reader Clean APK`。构建完成后在对应 run 的 Artifacts 下载 `StarReader-Clean-APK-<编号>`。
+
+### 本地构建
+
+需要 JDK 21 与 Android SDK platform 37.2：
+
+```bash
+./gradlew assembleDebug
+```
+
+产物位于 `app/build/outputs/apk/debug/`。当前为 Debug 未签名构建，可直接侧载测试；`applicationId` 带 `.debug` 后缀。
+
+---
+
+## 兼容性与已知边界
+
+1. **书源**：兼容 Legado 书源 JSON 结构中的 CSS 选择器规则（搜索、发现、详情、正文）；**不执行书源 JS 脚本**（不含 Rhino 引擎），依赖 JS 加解密或复杂脚本的书源不可用。这是体积控制在 13.6 MB 的关键取舍。
+2. **本地格式**：首版支持 TXT 与 EPUB；PDF、MOBI、AZW3 尚未纳入。
+3. **数据持久化**：书籍、书源、替换规则、阅读记录与设置以本地 JSON 文件保存，不含云端同步。
+4. **面板控制**：通用 Android APK 不直接下发 EPD 面板波形与局部刷新指令；墨水屏优化集中在软件侧（零动画、静态渲染、减少无效重绘）。如需厂商级局部刷新与灰度波形，需针对具体机型接入厂商 EPD SDK。
+
+---
+
+## 目录结构
+
+```
+app/src/main/java/com/starreader/app/
+├── MainActivity.kt          # 入口与硬件按键分发
+├── model/Models.kt          # 书籍、书源、规则、阅读记录与设置模型
+├── data/Store.kt            # 本地 JSON 持久化与状态
+├── core/
+│   ├── BookParser.kt        # TXT / EPUB 解析与分章
+│   ├── TextCleaner.kt       # 净化替换规则
+│   └── SourceEngine.kt      # 书源订阅与发现规则引擎
+└── ui/                      # 线条文字墨水屏 Compose 界面
+```
+
+---
+
+## 许可与致谢
+
+Star Reader 以 **GPL-3.0** 发布，详见 `LICENSE` 与 `NOTICE`。
+
+本工程为独立从零实现，不包含 Legado、`legado-with-MD3` 或 `crosspoint-reader` 的源代码。书源 JSON 结构与发现规则遵循 Legado 开放生态约定以实现互操作；墨水屏刷新节奏与排版原则参考了 `crosspoint-reader`（MIT License）的设计文档。
