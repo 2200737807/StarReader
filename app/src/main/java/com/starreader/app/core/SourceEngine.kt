@@ -191,10 +191,10 @@ object SourceEngine {
             parseList(html, url, source, explore = false)
         }
 
-    suspend fun explore(source: BookSource, category: ExploreCategory): List<SearchResult> =
+    suspend fun explore(source: BookSource, category: ExploreCategory, page: Int = 1): List<SearchResult> =
         withContext(Dispatchers.IO) {
             val url = category.url
-                .replace("{{page}}", "1")
+                .replace("{{page}}", page.toString())
                 .replace("{{key}}", "")
                 .replace("{{keyword}}", "")
             val html = fetch(url)

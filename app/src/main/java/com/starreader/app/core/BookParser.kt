@@ -195,7 +195,7 @@ object BookParser {
             val title = doc.selectFirst("h1, h2, h3, title")?.text()?.takeIf { it.isNotBlank() }
                 ?: "Chapter ${index + 1}"
             val file = File(bookDir, "$index.txt")
-            file.writeText("$title\n\n$body", Charsets.UTF_8)
+            file.writeText(body, Charsets.UTF_8)
             chapters.add(Chapter(title, file.absolutePath, index))
         }
         return Book(

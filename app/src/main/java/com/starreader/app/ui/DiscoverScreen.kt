@@ -1,7 +1,9 @@
 package com.starreader.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,16 +19,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.starreader.app.R
 import com.starreader.app.core.SearchResult
 import com.starreader.app.core.SourceEngine
@@ -43,11 +49,11 @@ fun DiscoverScreen(
     onOpenOnlineBook: (Book) -> Unit,
     onManageSources: () -> Unit,
 ) {
-    @Suppress("UNUSED_VARIABLE")
     val version = Store.version
     val c = LocalEInkColors.current
     val scope = rememberCoroutineScope()
-    val sources = Store.state.sources.filter { it.enabled }
+    val allSources = Store.state.sources
+    val enabledSources = allSources.filter { it.enabled }
 
     var keyword by remember { mutableStateOf("") }
     var selectedSourceUrl by remember { mutableStateOf<String?>(null) }
@@ -55,42 +61,67 @@ fun DiscoverScreen(
     var results by remember { mutableStateOf<List<SearchResult>>(emptyList()) }
     var message by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var pageNo by remember { mutableIntStateOf(1) }
+    var exploreMode by remember { mutableStateOf(true) }
+    var moreAvailable by remember { mutableStateOf(false) }
 
     val noSources = stringResource(R.string.no_sources)
     val emptyResult = stringResource(R.string.discover_empty)
+    val noResultHint = stringResource(R.string.no_results_hint)
     val loadError = stringResource(R.string.error_load)
     val loadingText = stringResource(R.string.loading)
     val noCategories = stringResource(R.string.no_categories)
-    val allSources = stringResource(R.string.all_sources)
+    val allSourcesLabel = stringResource(R.string.all_sources)
     val sourceLabel = stringResource(R.string.source_manage)
+    val noMore = stringResource(R.string.no_more)
 
-    val selectedSource = sources.firstOrNull { it.url == selectedSourceUrl }
+    val selectedSource = enabledSources.firstOrNull { it.url == selectedSourceUrl }
     val categories = remember(selectedSource?.url, selectedSource?.exploreUrl) {
         selectedSource?.let { SourceEngine.exploreCategories(it) }.orEmpty()
     }
 
-    suspend fun loadExplore(source: BookSource, category: ExploreCategory) {
+    suspend fun loadExplore(source: BookSource, category: ExploreCategory, page: Int, append: Boolean) {
         busy = true
-        message = ""
-        runCatching { SourceEngine.explore(source, category) }
+        if (!append) message = ""
+        runCatching { SourceEngine.explore(source, category, page) }
             .onSuccess { list ->
-                results = list
-                if (list.isEmpty()) message = emptyResult
+                if (append) {
+                    val merged = (results + list).distinctBy { it.url }
+                    if (list.isEmpty()) {
+                        moreAvailable = false
+                        message = noMore
+                    } else {
+                        results = merged
+                        pageNo = page
+                        moreAvailable = true
+                    }
+                } else {
+                    results = list
+                    pageNo = page
+                    moreAvailable = list.isNotEmpty()
+                    if (list.isEmpty()) message = emptyResult
+                }
             }
-            .onFailure { message = it.message ?: loadError }
+            .onFailure {
+                if (append) moreAvailable = false
+                message = it.message ?: loadError
+            }
         busy = false
     }
 
     suspend fun loadSearch(term: String) {
-        if (sources.isEmpty()) {
+        if (enabledSources.isEmpty()) {
             message = noSources
             return
         }
+        if (term.isBlank()) return
         busy = true
         message = ""
+        exploreMode = false
+        moreAvailable = false
         val found = mutableListOf<SearchResult>()
         val errors = mutableListOf<String>()
-        for (source in sources) {
+        for (source in enabledSources) {
             runCatching { SourceEngine.search(source, term) }
                 .onSuccess { found.addAll(it) }
                 .onFailure { errors.add("${source.name}: ${it.message}") }
@@ -104,19 +135,21 @@ fun DiscoverScreen(
         busy = false
     }
 
-    // 首次进入或书源变化时，自动选中第一个已启用书源并加载其首个发现分类
-    LaunchedEffect(sources.size) {
-        if (selectedSourceUrl == null || sources.none { it.url == selectedSourceUrl }) {
-            val first = sources.firstOrNull()
+    val sourceKey = enabledSources.joinToString("|") { it.url }
+    LaunchedEffect(sourceKey) {
+        if (selectedSourceUrl == null || enabledSources.none { it.url == selectedSourceUrl }) {
+            val first = enabledSources.firstOrNull()
             selectedSourceUrl = first?.url
             selectedCategory = null
             results = emptyList()
             message = ""
+            moreAvailable = false
             if (first != null) {
                 val cats = SourceEngine.exploreCategories(first)
                 if (cats.isNotEmpty()) {
                     selectedCategory = cats.first()
-                    loadExplore(first, cats.first())
+                    exploreMode = true
+                    loadExplore(first, cats.first(), 1, append = false)
                 } else {
                     message = noCategories
                 }
@@ -125,26 +158,19 @@ fun DiscoverScreen(
     }
 
     Column(Modifier.fillMaxSize().background(c.bg)) {
+        EInkMainHeader(
+            eyebrow = "STAR READER · 02",
+            title = stringResource(R.string.discover),
+            subtitle = stringResource(R.string.source_summary, enabledSources.size, allSources.size),
+            actions = {
+                EInkMiniButton(stringResource(R.string.manage_sources), onClick = onManageSources)
+            },
+        )
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.discover),
-                color = c.fg,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-            )
-            EInkMiniButton(stringResource(R.string.manage_sources), onClick = onManageSources)
-        }
-        EInkDivider()
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             EInkField(
@@ -153,41 +179,42 @@ fun DiscoverScreen(
                 label = stringResource(R.string.discover_search_hint),
                 modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.width(6.dp))
-            EInkButton(stringResource(R.string.search), onClick = { scope.launch { loadSearch(keyword) } })
+            Spacer(Modifier.width(8.dp))
+            EInkButton(
+                text = stringResource(R.string.search),
+                onClick = { scope.launch { loadSearch(keyword.trim()) } },
+                filled = true,
+            )
         }
 
-        if (sources.isEmpty()) {
-            Text(
-                text = noSources,
-                color = c.muted,
-                fontSize = 13.sp,
-                modifier = Modifier.padding(14.dp),
-            )
-            EInkButton(
-                text = stringResource(R.string.manage_sources),
-                onClick = onManageSources,
-                modifier = Modifier.padding(horizontal = 14.dp),
+        if (enabledSources.isEmpty()) {
+            EInkEmpty(
+                icon = EInkIconType.SOURCE,
+                title = noSources,
+                hint = stringResource(R.string.source_import_hint),
+                actionText = stringResource(R.string.manage_sources),
+                onAction = onManageSources,
             )
         } else {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                    .padding(horizontal = 12.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 EInkChip(
-                    text = allSources,
+                    text = allSourcesLabel,
                     selected = selectedSourceUrl == null,
                     onClick = {
                         selectedSourceUrl = null
                         selectedCategory = null
                         results = emptyList()
                         message = ""
+                        moreAvailable = false
                     },
                 )
-                sources.forEach { source ->
+                enabledSources.forEach { source ->
                     Spacer(Modifier.width(6.dp))
                     EInkChip(
                         text = source.name,
@@ -197,10 +224,12 @@ fun DiscoverScreen(
                             selectedCategory = null
                             results = emptyList()
                             message = ""
+                            moreAvailable = false
                             val cats = SourceEngine.exploreCategories(source)
                             if (cats.isNotEmpty()) {
                                 selectedCategory = cats.first()
-                                scope.launch { loadExplore(source, cats.first()) }
+                                exploreMode = true
+                                scope.launch { loadExplore(source, cats.first(), 1, append = false) }
                             } else {
                                 message = noCategories
                             }
@@ -209,12 +238,13 @@ fun DiscoverScreen(
                 }
             }
             if (selectedSource != null) {
+                Spacer(Modifier.height(6.dp))
                 if (categories.isNotEmpty()) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                            .padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         categories.forEach { category ->
@@ -223,7 +253,8 @@ fun DiscoverScreen(
                                 selected = selectedCategory?.url == category.url,
                                 onClick = {
                                     selectedCategory = category
-                                    scope.launch { loadExplore(selectedSource, category) }
+                                    exploreMode = true
+                                    scope.launch { loadExplore(selectedSource, category, 1, append = false) }
                                 },
                             )
                             Spacer(Modifier.width(6.dp))
@@ -235,46 +266,54 @@ fun DiscoverScreen(
             }
         }
 
+        Spacer(Modifier.height(8.dp))
         EInkDivider()
-        if (busy) {
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
-                text = loadingText,
+                text = if (busy) loadingText else "${stringResource(R.string.discover)} · ${results.size}",
                 color = c.muted,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                style = EInkType.eyebrow,
+                modifier = Modifier.weight(1f),
             )
+            if (busy) {
+                Text(text = "···", color = c.muted, fontSize = 12.sp)
+            }
         }
         if (message.isNotBlank()) {
             Text(
                 text = message,
                 color = c.muted,
                 fontSize = 13.sp,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
             )
         }
-        Spacer(Modifier.height(4.dp))
+
         LazyColumn(Modifier.weight(1f)) {
             items(results, key = { it.url }) { item ->
-                EInkRow(
-                    title = item.title,
-                    subtitle = listOf(item.author, item.sourceName)
-                        .filter { it.isNotBlank() }
-                        .joinToString(" · "),
+                SearchResultRow(
+                    item = item,
                     onClick = {
                         scope.launch {
                             message = ""
                             runCatching {
                                 val source = Store.state.sources.firstOrNull { it.url == item.sourceUrl }
-                                    ?: sources.firstOrNull { it.name == item.sourceName }
+                                    ?: enabledSources.firstOrNull { it.name == item.sourceName }
                                     ?: throw IllegalStateException("$sourceLabel: ${item.sourceName}")
                                 val chapters = SourceEngine.chapters(source, item.url)
                                 if (chapters.isEmpty()) throw IllegalStateException(loadError)
-                                val existingIndex = Store.state.books.indexOfFirst {
+                                val existing = Store.state.books.firstOrNull {
                                     it.sourceUrl == source.url && it.title == item.title
                                 }
-                                if (existingIndex >= 0) {
-                                    val updated = Store.state.books[existingIndex].copy(chapters = chapters)
-                                    Store.state.books[existingIndex] = updated
+                                if (existing != null) {
+                                    val updated = existing.copy(chapters = chapters, coverUrl = item.coverUrl)
+                                    val index = Store.state.books.indexOfFirst { it.id == existing.id }
+                                    if (index >= 0) Store.state.books[index] = updated
                                     Store.updateBook(updated)
                                     onOpenOnlineBook(updated)
                                 } else {
@@ -284,6 +323,7 @@ fun DiscoverScreen(
                                         author = item.author,
                                         sourceName = source.name,
                                         sourceUrl = source.url,
+                                        coverUrl = item.coverUrl,
                                         type = BookType.ONLINE,
                                         chapters = chapters,
                                         addedAt = System.currentTimeMillis(),
@@ -298,6 +338,100 @@ fun DiscoverScreen(
                     },
                 )
             }
+            val moreSource = selectedSource
+            val moreCategory = selectedCategory
+            if (exploreMode && results.isNotEmpty() && moreSource != null && moreCategory != null) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 14.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (moreAvailable) {
+                            EInkButton(
+                                text = if (busy) loadingText else stringResource(R.string.load_more),
+                                onClick = {
+                                    if (!busy) {
+                                        scope.launch {
+                                            loadExplore(moreSource, moreCategory, pageNo + 1, append = true)
+                                        }
+                                    }
+                                },
+                            )
+                        } else {
+                            Text(text = noMore, color = c.muted, fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
+            if (!busy && results.isEmpty() && message.isBlank() && enabledSources.isNotEmpty()) {
+                item {
+                    EInkEmpty(
+                        icon = EInkIconType.DISCOVER,
+                        title = emptyResult,
+                        hint = noResultHint,
+                    )
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun SearchResultRow(
+    item: SearchResult,
+    onClick: () -> Unit,
+) {
+    val c = LocalEInkColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .eInkClickable(onClick)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (item.coverUrl.isNotBlank()) {
+            AsyncImage(
+                model = item.coverUrl,
+                contentDescription = item.title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .width(42.dp)
+                    .height(56.dp)
+                    .border(1.dp, c.line),
+            )
+        } else {
+            EInkCover(
+                title = item.title,
+                author = item.author,
+                source = item.sourceName,
+                index = 0,
+                modifier = Modifier.width(42.dp).height(56.dp),
+                compact = true,
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = item.title,
+                color = c.fg,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(3.dp))
+            Text(
+                text = listOf(item.author, item.sourceName).filter { it.isNotBlank() }.joinToString(" · "),
+                color = c.muted,
+                style = EInkType.caption,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        EInkIcon(EInkIconType.CHEVRON_RIGHT, iconSize = 16.dp, color = c.muted)
+    }
+    EInkHairline()
 }

@@ -66,6 +66,7 @@ object Store {
     fun deleteBook(id: String) {
         state.books.removeAll { it.id == id }
         state.events.removeAll { it.bookId == id }
+        runCatching { File(appContext.filesDir, "books/$id").deleteRecursively() }
         commit()
     }
 
@@ -133,6 +134,20 @@ object Store {
         state.events.add(event)
         while (state.events.size > 2000) state.events.removeAt(0)
         commit()
+    }
+
+    fun clearEvents() {
+        state.events.clear()
+        commit()
+    }
+
+    fun exportJson(): String = json.encodeToString(state)
+
+    fun importJson(text: String): Boolean {
+        val restored = runCatching { json.decodeFromString<AppState>(text) }.getOrNull() ?: return false
+        state = restored
+        commit()
+        return true
     }
 
     fun updateSettings(transform: (AppSettings) -> AppSettings) {
