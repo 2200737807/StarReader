@@ -13,8 +13,8 @@ android {
         applicationId = "com.starreader.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "2.1.0"
+        versionCode = 3
+        versionName = "2.2.0"
         resourceConfigurations += listOf("zh-rCN", "zh-rTW", "zh-rHK", "en", "ja", "ko")
     }
 
@@ -62,4 +62,5 @@ dependencies {
     implementation(libs.jsoup)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.rhino)
 }

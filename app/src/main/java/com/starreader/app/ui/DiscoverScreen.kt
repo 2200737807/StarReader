@@ -2,19 +2,23 @@ package com.starreader.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,12 +48,12 @@ import com.starreader.app.model.ExploreCategory
 import kotlinx.coroutines.launch
 import java.util.UUID
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DiscoverScreen(
     onOpenOnlineBook: (Book) -> Unit,
     onManageSources: () -> Unit,
 ) {
-    val version = Store.version
     val c = LocalEInkColors.current
     val scope = rememberCoroutineScope()
     val allSources = Store.state.sources
@@ -64,6 +68,7 @@ fun DiscoverScreen(
     var pageNo by remember { mutableIntStateOf(1) }
     var exploreMode by remember { mutableStateOf(true) }
     var moreAvailable by remember { mutableStateOf(false) }
+    var cloudExpanded by remember { mutableStateOf(false) }
 
     val noSources = stringResource(R.string.no_sources)
     val emptyResult = stringResource(R.string.discover_empty)
@@ -71,7 +76,6 @@ fun DiscoverScreen(
     val loadError = stringResource(R.string.error_load)
     val loadingText = stringResource(R.string.loading)
     val noCategories = stringResource(R.string.no_categories)
-    val allSourcesLabel = stringResource(R.string.all_sources)
     val sourceLabel = stringResource(R.string.source_manage)
     val noMore = stringResource(R.string.no_more)
 
@@ -135,6 +139,23 @@ fun DiscoverScreen(
         busy = false
     }
 
+    fun chooseSource(source: BookSource) {
+        selectedSourceUrl = source.url
+        selectedCategory = null
+        results = emptyList()
+        message = ""
+        moreAvailable = false
+        cloudExpanded = false
+        exploreMode = true
+        val cats = SourceEngine.exploreCategories(source)
+        if (cats.isNotEmpty()) {
+            selectedCategory = cats.first()
+            scope.launch { loadExplore(source, cats.first(), 1, append = false) }
+        } else {
+            message = noCategories
+        }
+    }
+
     val sourceKey = enabledSources.joinToString("|") { it.url }
     LaunchedEffect(sourceKey) {
         if (selectedSourceUrl == null || enabledSources.none { it.url == selectedSourceUrl }) {
@@ -169,7 +190,7 @@ fun DiscoverScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 6.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 4.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
             EInkField(
@@ -195,68 +216,103 @@ fun DiscoverScreen(
                 onAction = onManageSources,
             )
         } else {
+            // 书源下拉选择器
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                    .padding(horizontal = 20.dp, vertical = 8.dp)
+                    .border(1.dp, c.hairline)
+                    .eInkClickable { cloudExpanded = !cloudExpanded }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                EInkChip(
-                    text = allSourcesLabel,
-                    selected = selectedSourceUrl == null,
-                    onClick = {
-                        selectedSourceUrl = null
-                        selectedCategory = null
-                        results = emptyList()
-                        message = ""
-                        moreAvailable = false
-                    },
+                Text(
+                    text = stringResource(R.string.source_label),
+                    color = c.muted,
+                    fontSize = 11.sp,
+                    letterSpacing = 0.3.sp,
                 )
-                enabledSources.forEach { source ->
-                    Spacer(Modifier.width(8.dp))
-                    EInkChip(
-                        text = source.name,
-                        selected = selectedSourceUrl == source.url,
-                        onClick = {
-                            selectedSourceUrl = source.url
-                            selectedCategory = null
-                            results = emptyList()
-                            message = ""
-                            moreAvailable = false
-                            val cats = SourceEngine.exploreCategories(source)
-                            if (cats.isNotEmpty()) {
-                                selectedCategory = cats.first()
-                                exploreMode = true
-                                scope.launch { loadExplore(source, cats.first(), 1, append = false) }
-                            } else {
-                                message = noCategories
-                            }
-                        },
-                    )
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    text = selectedSource?.name ?: stringResource(R.string.source_none_selected),
+                    color = c.fg,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = "${enabledSources.size}",
+                    color = c.muted,
+                    fontSize = 11.sp,
+                )
+                Spacer(Modifier.width(8.dp))
+                EInkIcon(
+                    type = if (cloudExpanded) EInkIconType.CHEVRON_DOWN else EInkIconType.CHEVRON_RIGHT,
+                    iconSize = 14.dp,
+                    color = c.muted,
+                    strokeWidth = 1.4.dp,
+                )
+            }
+
+            if (cloudExpanded) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 240.dp)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 2.dp),
+                ) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        enabledSources.forEach { source ->
+                            EInkChip(
+                                text = source.name,
+                                selected = selectedSourceUrl == source.url,
+                                onClick = { chooseSource(source) },
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
                 }
+                EInkHairline()
             }
 
             if (selectedSource != null) {
                 if (categories.isNotEmpty()) {
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = 20.dp, vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                            .padding(horizontal = 20.dp, vertical = 10.dp),
                     ) {
-                        categories.forEach { category ->
-                            EInkChip(
-                                text = category.name,
-                                selected = selectedCategory?.url == category.url,
-                                onClick = {
-                                    selectedCategory = category
-                                    exploreMode = true
-                                    scope.launch { loadExplore(selectedSource, category, 1, append = false) }
-                                },
-                            )
-                            Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.category_label),
+                            color = c.muted,
+                            fontSize = 11.sp,
+                            letterSpacing = 0.3.sp,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            categories.forEach { category ->
+                                EInkChip(
+                                    text = category.name,
+                                    selected = selectedCategory?.url == category.url,
+                                    onClick = {
+                                        selectedCategory = category
+                                        exploreMode = true
+                                        scope.launch { loadExplore(selectedSource, category, 1, append = false) }
+                                    },
+                                )
+                            }
                         }
                     }
                 } else {
@@ -272,13 +328,20 @@ fun DiscoverScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = if (busy) loadingText else "${stringResource(R.string.discover)} · ${results.size}",
+                    text = if (busy) {
+                        loadingText
+                    } else {
+                        val title = if (exploreMode) selectedCategory?.name ?: stringResource(R.string.discover) else stringResource(R.string.search)
+                        "$title · ${results.size}"
+                    },
                     color = c.muted,
                     style = EInkType.section,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
             }

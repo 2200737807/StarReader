@@ -23,12 +23,12 @@
 |---|---|
 | 书架 | 列表 / 网格 / 紧凑三种布局，平板双栏自适应；书籍备注；智能伴生分组（全部 / 未读 / 已读） |
 | 阅读器 | TXT 与 EPUB 解析分章、目录跳转、进度保存、书签、字号与行距调节、净化替换规则（正则，每章显示前生效） |
-| 书源与发现 | 导入阅读（Legado）书源 JSON、添加订阅链接、启用/停用与连通性测试；发现页与已启用书源内搜索 |
+| 书源与发现 | 导入阅读（Legado）书源 JSON 与订阅链接（大批量导入显示进度提示）、启用/停用/批量管理/连通性测试；发现页书源下拉标签云 → 分类 → 分类书籍列表，已启用书源内搜索；支持 CSS 选择器、JSONPath 与 Rhino JS 规则（`@js:` / `<js>`、`java.ajax` / `md5Encode` / `put` / `get` 等） |
 | 阅读记录 | 时间轴事件流 + 章节维度统计，展示今日与累计数据 |
 | 漫画 | 图片页阅读、双页模式、高对比（二值化）模式 |
 | 有声书 | 调用系统 TTS 朗读，支持播放/暂停/停止与语速调节 |
 | 翻页控制 | 触屏翻页，以及手柄与翻页器按键映射（DPAD、PAGE_UP/DOWN、音量键、L1/R1、BUTTON_1–4） |
-| 界面语言 | 简体中文 / English / 日本語 / 한국어 + 跟随系统；91 条界面词条四语 100% 对齐 |
+| 界面语言 | 简体中文 / English / 日本語 / 한국어 + 跟随系统；175 条界面词条四语 100% 对齐 |
 | 主题 | 纸白 / 反色两套，纯黑白线条 |
 
 ---
@@ -50,7 +50,7 @@
 
 - Kotlin 2.4.21 + Jetpack Compose（Compose BOM 2026.09.00 / Material3 1.5.0-beta01）
 - Android Gradle Plugin 9.5.3，JDK 21，compileSdk 37.2 / minSdk 26 / targetSdk 37
-- 运行时依赖仅：OkHttp 5.5.0、Jsoup 1.16.2、Coil 3.6.3、Kotlinx Serialization / Coroutines
+- 运行时依赖仅：OkHttp 5.5.0、Jsoup 1.16.2、Coil 3.6.3、Kotlinx Serialization / Coroutines、Rhino 1.7.15（书源 JS 引擎）
 - 权限仅声明 `INTERNET` 与 `ACCESS_NETWORK_STATE`
 
 **当前基线**（云编译实测）：Debug APK 约 13.6 MB / 76 个包内条目，从零构建约 2 分 15 秒。
@@ -73,7 +73,7 @@
 
 ## 兼容性与已知边界
 
-1. **书源**：兼容 Legado 书源 JSON 结构中的 CSS 选择器规则（搜索、发现、详情、正文）；**不执行书源 JS 脚本**（不含 Rhino 引擎），依赖 JS 加解密或复杂脚本的书源不可用。这是体积控制在 13.6 MB 的关键取舍。
+1. **书源**：兼容 Legado 书源 JSON 结构中的 CSS 选择器规则、JSONPath 规则与 Rhino JS 规则（`@js:` / `<js>`，含 `java.ajax`、`java.md5Encode`、`java.put/get` 等常用桥接）；依赖 `@js:` 网络请求签名的书源（如七猫优++ 系）可正常发现、搜索与阅读。仍不支持需要 WebView/Cookie 登录、`java.getCookie` 持久化或自定义复杂 Java 类的书源。
 2. **本地格式**：首版支持 TXT 与 EPUB；PDF、MOBI、AZW3 尚未纳入。
 3. **数据持久化**：书籍、书源、替换规则、阅读记录与设置以本地 JSON 文件保存，不含云端同步。
 4. **面板控制**：通用 Android APK 不直接下发 EPD 面板波形与局部刷新指令；墨水屏优化集中在软件侧（零动画、静态渲染、减少无效重绘）。如需厂商级局部刷新与灰度波形，需针对具体机型接入厂商 EPD SDK。

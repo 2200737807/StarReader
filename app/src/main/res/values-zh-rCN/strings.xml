@@ -181,4 +181,11 @@
     <string name="font_custom">自定义</string>
     <string name="font_import_ok">字体已导入</string>
     <string name="font_import_failed">字体导入失败</string>
+
+    <string name="source_label">书源</string>
+    <string name="source_none_selected">未选择书源</string>
+    <string name="category_label">分类</string>
+    <string name="importing">正在导入书源…</string>
+    <string name="importing_hint">正在拉取订阅，请稍候</string>
+    <string name="importing_count">正在写入 %1$d 个书源…</string>
 </resources>

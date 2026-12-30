@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 enum class EInkIconType {
     SHELF, DISCOVER, MY, SEARCH, PLUS, BACK, TOC, AUDIO, BOOKMARK, CHECK, CLOSE,
     GRID, LIST, SORT, SOURCE, REPLACE, RECORD, INFO, SETTINGS, FILE, REFRESH,
-    DELETE, EDIT, STAR, CHEVRON_RIGHT, PLAY, PAUSE, STOP, FLIP, TEXT, MORE,
+    DELETE, EDIT, STAR, CHEVRON_RIGHT, CHEVRON_DOWN, PLAY, PAUSE, STOP, FLIP, TEXT, MORE,
 }
 
 /** Line icons drawn on a 24x24 grid. No font dependency, no animation, crisp on e-ink. */
@@ -197,6 +197,7 @@ fun EInkIcon(
                 12f, 21.5f, 9.6f, 14.4f, 2.5f, 12f, 9.6f, 9.6f,
             )
             EInkIconType.CHEVRON_RIGHT -> poly(9f, 5f, 16f, 12f, 9f, 19f)
+            EInkIconType.CHEVRON_DOWN -> poly(5f, 9f, 12f, 16f, 19f, 9f)
             EInkIconType.PLAY -> fillPoly(7f, 4.5f, 19f, 12f, 7f, 19.5f)
             EInkIconType.PAUSE -> {
                 line(9f, 5f, 9f, 19f)

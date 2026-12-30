@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -413,6 +414,8 @@ fun SourcesScreen(onBack: () -> Unit) {
     var batchMode by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
     var confirmBatchDelete by remember { mutableStateOf(false) }
+    var importing by remember { mutableStateOf(false) }
+    var importHint by remember { mutableStateOf("") }
 
     val networkError = stringResource(R.string.error_network)
     val noParsed = stringResource(R.string.no_source_parsed)
@@ -435,6 +438,8 @@ fun SourcesScreen(onBack: () -> Unit) {
     ) { uri ->
         if (uri != null) {
             scope.launch {
+                importing = true
+                importHint = context.getString(R.string.importing_hint)
                 val text = runCatching {
                     withContext(Dispatchers.IO) {
                         context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
@@ -447,10 +452,13 @@ fun SourcesScreen(onBack: () -> Unit) {
                     if (parsed.isEmpty()) {
                         message = noParsed
                     } else {
+                        importHint = context.getString(R.string.importing_count, parsed.size)
                         val added = Store.upsertSources(parsed)
                         message = context.getString(R.string.import_done, added)
                     }
                 }
+                importing = false
+                importHint = ""
             }
         }
     }
@@ -641,12 +649,17 @@ fun SourcesScreen(onBack: () -> Unit) {
                                 icon = EInkIconType.REFRESH,
                                 onClick = {
                                     scope.launch {
+                                        importing = true
+                                        importHint = context.getString(R.string.importing_hint)
                                         runCatching { SourceEngine.fetchSubscription(sub.url) }
                                             .onSuccess { list ->
+                                                importHint = context.getString(R.string.importing_count, list.size)
                                                 val added = Store.upsertSources(list)
                                                 message = context.getString(R.string.import_done, added)
                                             }
                                             .onFailure { message = it.message ?: networkError }
+                                        importing = false
+                                        importHint = ""
                                     }
                                 },
                                 size = 32.dp,
@@ -740,16 +753,21 @@ fun SourcesScreen(onBack: () -> Unit) {
                     text = stringResource(R.string.confirm),
                     onClick = {
                         scope.launch {
+                            importing = true
+                            importHint = context.getString(R.string.importing_hint)
                             val parsed = runCatching { SourceEngine.importText(jsonInput) }
                                 .getOrElse { emptyList<BookSource>() }
                             if (parsed.isEmpty()) {
                                 dialogError = noParsed
                             } else {
+                                importHint = context.getString(R.string.importing_count, parsed.size)
                                 val added = Store.upsertSources(parsed)
                                 message = context.getString(R.string.import_done, added)
                                 jsonInput = ""
                                 dialog = null
                             }
+                            importing = false
+                            importHint = ""
                         }
                     },
                     filled = true,
@@ -781,11 +799,14 @@ fun SourcesScreen(onBack: () -> Unit) {
                         val url = subInput.trim()
                         if (url.isNotBlank()) {
                             scope.launch {
+                                importing = true
+                                importHint = context.getString(R.string.importing_hint)
                                 runCatching { SourceEngine.fetchSubscription(url) }
                                     .onSuccess { list ->
                                         if (list.isEmpty()) {
                                             dialogError = noParsed
                                         } else {
+                                            importHint = context.getString(R.string.importing_count, list.size)
                                             val added = Store.upsertSources(list)
                                             Store.addSubscription(Subscription(url, list.firstOrNull()?.name.orEmpty()))
                                             message = context.getString(R.string.import_done, added)
@@ -794,6 +815,8 @@ fun SourcesScreen(onBack: () -> Unit) {
                                         }
                                     }
                                     .onFailure { dialogError = it.message ?: networkError }
+                                importing = false
+                                importHint = ""
                             }
                         }
                     },
@@ -801,6 +824,38 @@ fun SourcesScreen(onBack: () -> Unit) {
                 )
                 Spacer(Modifier.width(8.dp))
                 EInkButton(stringResource(R.string.cancel), onClick = { dialog = null })
+            }
+        }
+    }
+
+    if (importing) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0x99000000)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                modifier = Modifier
+                    .background(c.bg, RoundedCornerShape(6.dp))
+                    .border(1.dp, c.hairline, RoundedCornerShape(6.dp))
+                    .padding(horizontal = 26.dp, vertical = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = stringResource(R.string.importing),
+                    color = c.fg,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+                if (importHint.isNotBlank()) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = importHint,
+                        color = c.muted,
+                        fontSize = 12.sp,
+                    )
+                }
             }
         }
     }

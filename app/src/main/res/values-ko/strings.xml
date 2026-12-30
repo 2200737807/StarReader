@@ -181,4 +181,11 @@
     <string name="font_custom">사용자 지정</string>
     <string name="font_import_ok">글꼴을 가져왔습니다</string>
     <string name="font_import_failed">글꼴 가져오기 실패</string>
+
+    <string name="source_label">소스</string>
+    <string name="source_none_selected">선택된 소스 없음</string>
+    <string name="category_label">분류</string>
+    <string name="importing">소스 가져오는 중…</string>
+    <string name="importing_hint">구독을 불러오는 중입니다. 잠시만 기다려 주세요</string>
+    <string name="importing_count">%1$d개 소스 저장 중…</string>
 </resources>

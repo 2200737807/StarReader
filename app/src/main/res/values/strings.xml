@@ -181,4 +181,11 @@
     <string name="font_custom">Custom</string>
     <string name="font_import_ok">Font imported</string>
     <string name="font_import_failed">Font import failed</string>
+
+    <string name="source_label">Source</string>
+    <string name="source_none_selected">No source selected</string>
+    <string name="category_label">Categories</string>
+    <string name="importing">Importing sources…</string>
+    <string name="importing_hint">Fetching subscription, please wait</string>
+    <string name="importing_count">Saving %1$d sources…</string>
 </resources>
