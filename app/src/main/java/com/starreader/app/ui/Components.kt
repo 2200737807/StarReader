@@ -234,7 +234,7 @@ fun EInkIconButton(
             .eInkClickable(onClick),
         contentAlignment = Alignment.Center,
     ) {
-        EInkIcon(icon = icon, color = if (active) c.bg else c.fg, iconSize = 18.dp)
+        EInkIcon(type = icon, color = if (active) c.bg else c.fg, iconSize = 18.dp)
     }
 }
 
@@ -268,8 +268,8 @@ fun EInkMiniButton(
 fun EInkChip(
     text: String,
     selected: Boolean,
-    onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onClick: () -> Unit,
 ) {
     val c = LocalEInkColors.current
     Box(
