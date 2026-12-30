@@ -1,7 +1,9 @@
 package com.starreader.app.data
 
 import android.content.Context
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import com.starreader.app.model.AppSettings
 import com.starreader.app.model.AppState
 import com.starreader.app.model.Book

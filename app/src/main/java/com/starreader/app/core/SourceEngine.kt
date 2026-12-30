@@ -70,13 +70,16 @@ object SourceEngine {
             if (fromJson.isNotEmpty()) {
                 fromJson.map { it.copy(url = if (it.url.isBlank()) url else it.url) }
             } else {
+                val collected = mutableListOf<BookSource>()
                 text.lineSequence()
                     .map { it.trim() }
                     .filter { it.startsWith("http://") || it.startsWith("https://") }
                     .distinct()
                     .take(20)
-                    .flatMap { runCatching { fetchSubscription(it) }.getOrDefault(emptyList()) }
-                    .toList()
+                    .forEach { link ->
+                        collected.addAll(runCatching { fetchSubscription(link) }.getOrDefault(emptyList()))
+                    }
+                collected
             }
         }
 

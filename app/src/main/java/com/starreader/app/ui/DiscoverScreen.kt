@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -43,10 +44,13 @@ fun DiscoverScreen(
     var message by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val noSources = stringResource(R.string.no_sources)
+    val emptyResult = stringResource(R.string.discover_empty)
+    val loadError = stringResource(R.string.error_load)
 
     suspend fun runSearch(term: String) {
         if (sources.isEmpty()) {
-            message = stringResource(R.string.no_sources)
+            message = noSources
             return
         }
         busy = true
@@ -59,7 +63,7 @@ fun DiscoverScreen(
             }.onSuccess { found.addAll(it) }.onFailure { errors.add("${source.name}: ${it.message}") }
         }
         results = found.distinctBy { it.url }
-        message = errors.firstOrNull() ?: if (results.isEmpty()) stringResource(R.string.discover_empty) else ""
+        message = errors.firstOrNull() ?: if (results.isEmpty()) emptyResult else ""
         busy = false
     }
 
@@ -109,7 +113,7 @@ fun DiscoverScreen(
                                 Store.addBook(book)
                                 onOpenOnlineBook(book)
                             }.onFailure {
-                                message = it.message ?: stringResource(R.string.error_load)
+                                message = it.message ?: loadError
                             }
                         }
                     },

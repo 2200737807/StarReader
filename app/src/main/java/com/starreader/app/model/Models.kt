@@ -88,5 +88,5 @@ data class AppState(
     val subscriptions: MutableList<Subscription> = mutableListOf(),
     val rules: MutableList<ReplaceRule> = mutableListOf(),
     val events: MutableList<ReadEvent> = mutableListOf(),
-    val settings: AppSettings = AppSettings(),
+    var settings: AppSettings = AppSettings(),
 )

@@ -2,6 +2,7 @@ package com.starreader.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -56,6 +57,7 @@ fun SettingsScreen(activity: MainActivity, onBack: () -> Unit) {
     val c = LocalEInkColors.current
     val settings = Store.state.settings
     var confirmClear by remember { mutableStateOf(false) }
+    val networkError = stringResource(R.string.error_network)
 
     EInkScreen(stringResource(R.string.settings), onBack) {
         LazyColumn(Modifier.weight(1f)) {
@@ -134,6 +136,7 @@ fun SourcesScreen(onBack: () -> Unit) {
     var jsonInput by remember { mutableStateOf("") }
     var subInput by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
+    val networkError = stringResource(R.string.error_network)
 
     EInkScreen(stringResource(R.string.source_manage), onBack) {
         LazyColumn(Modifier.weight(1f)) {
@@ -164,7 +167,7 @@ fun SourcesScreen(onBack: () -> Unit) {
                                     message = "$added"
                                     subInput = ""
                                 }
-                                .onFailure { message = it.message ?: stringResource(R.string.error_network) }
+                                .onFailure { message = it.message ?: networkError }
                         }
                     }
                 }
