@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Star Reader</string>
+    <string name="bookshelf">书架</string>
+    <string name="discover">发现</string>
+    <string name="my">我的</string>
+    <string name="settings">设置</string>
+
+    <string name="import_book">导入书籍</string>
+    <string name="import_source">导入书源</string>
+    <string name="search">搜索</string>
+    <string name="add">添加</string>
+    <string name="edit">编辑</string>
+    <string name="delete">删除</string>
+    <string name="save">保存</string>
+    <string name="cancel">取消</string>
+    <string name="confirm">确定</string>
+    <string name="ok">好的</string>
+    <string name="back">返回</string>
+    <string name="close">关闭</string>
+    <string name="more">更多</string>
+    <string name="refresh">刷新</string>
+    <string name="clear">清空</string>
+
+    <string name="layout_list">列表</string>
+    <string name="layout_grid">网格</string>
+    <string name="layout_compact">紧凑</string>
+    <string name="group_all">全部</string>
+    <string name="group_unread">未读</string>
+    <string name="group_read">已读</string>
+    <string name="note">备注</string>
+    <string name="note_hint">为这本书写一条备注</string>
+    <string name="no_books">暂无书籍，请导入 TXT 或 EPUB 文件</string>
+    <string name="no_sources">暂无书源，请先导入书源订阅</string>
+
+    <string name="read">阅读</string>
+    <string name="continue_read">继续阅读</string>
+    <string name="chapters">目录</string>
+    <string name="progress">进度</string>
+    <string name="chapter">章</string>
+    <string name="page">页</string>
+    <string name="prev_page">上一页</string>
+    <string name="next_page">下一页</string>
+    <string name="toc">目录</string>
+    <string name="bookmark">书签</string>
+    <string name="bookmarks">书签列表</string>
+
+    <string name="record">阅读记录</string>
+    <string name="record_timeline">时间轴</string>
+    <string name="record_chapters">章节维度</string>
+    <string name="record_today">今日</string>
+    <string name="record_total">累计</string>
+    <string name="record_empty">暂无阅读记录</string>
+
+    <string name="source_manage">书源管理</string>
+    <string name="source_subscribe">书源订阅</string>
+    <string name="source_url">书源地址</string>
+    <string name="source_name">名称</string>
+    <string name="source_enable">启用</string>
+    <string name="source_test">测试</string>
+    <string name="source_import_hint">粘贴阅读书源 JSON 或订阅链接</string>
+
+    <string name="replace_rules">净化替换</string>
+    <string name="replace_pattern">查找（正则）</string>
+    <string name="replace_with">替换为</string>
+    <string name="replace_enable">启用</string>
+    <string name="replace_hint">规则在每章显示前生效</string>
+
+    <string name="manga">漫画</string>
+    <string name="manga_dual">双页</string>
+    <string name="manga_binarize">高对比</string>
+    <string name="audio">有声书</string>
+    <string name="audio_play">播放</string>
+    <string name="audio_pause">暂停</string>
+    <string name="audio_stop">停止</string>
+    <string name="audio_rate">语速</string>
+
+    <string name="font_size">字号</string>
+    <string name="line_spacing">行距</string>
+    <string name="theme">主题</string>
+    <string name="theme_light">纸白</string>
+    <string name="theme_invert">反色</string>
+    <string name="language">语言</string>
+    <string name="follow_system">跟随系统</string>
+    <string name="eink_mode">墨水屏模式</string>
+    <string name="eink_mode_summary">纯黑白线条、零动画、无模糊</string>
+
+    <string name="about">关于</string>
+    <string name="version">版本</string>
+    <string name="license">GPL-3.0 许可</string>
+    <string name="clear_data">清空全部数据</string>
+    <string name="hint_gamepad">支持手柄与翻页器按键</string>
+    <string name="hint_import">支持 TXT 与 EPUB</string>
+    <string name="error_network">网络错误</string>
+    <string name="error_parse">解析失败</string>
+    <string name="error_load">加载失败</string>
+    <string name="success">完成</string>
+    <string name="discover_empty">没有结果，请检查书源</string>
+    <string name="discover_search_hint">在已启用书源中搜索书籍</string>
+    <string name="source_json_input">书源 JSON</string>
+    <string name="subscribe_url_input">订阅链接</string>
+    <string name="add_subscription">添加订阅</string>
+</resources>

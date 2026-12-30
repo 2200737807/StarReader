@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Star Reader</string>
+    <string name="bookshelf">서재</string>
+    <string name="discover">발견</string>
+    <string name="my">내 서재 설정</string>
+    <string name="settings">설정</string>
+
+    <string name="import_book">책 가져오기</string>
+    <string name="import_source">책 소스 가져오기</string>
+    <string name="search">검색</string>
+    <string name="add">추가</string>
+    <string name="edit">편집</string>
+    <string name="delete">삭제</string>
+    <string name="save">저장</string>
+    <string name="cancel">취소</string>
+    <string name="confirm">확인</string>
+    <string name="ok">확인</string>
+    <string name="back">뒤로</string>
+    <string name="close">닫기</string>
+    <string name="more">더보기</string>
+    <string name="refresh">새로고침</string>
+    <string name="clear">지우기</string>
+
+    <string name="layout_list">목록</string>
+    <string name="layout_grid">격자</string>
+    <string name="layout_compact">간결</string>
+    <string name="group_all">전체</string>
+    <string name="group_unread">읽지 않음</string>
+    <string name="group_read">완독</string>
+    <string name="note">메모</string>
+    <string name="note_hint">이 책에 대한 메모를 입력</string>
+    <string name="no_books">책이 없습니다. TXT 또는 EPUB 파일을 가져오세요</string>
+    <string name="no_sources">책 소스가 없습니다. 먼저 구독을 추가하세요</string>
+
+    <string name="read">읽기</string>
+    <string name="continue_read">이어서 읽기</string>
+    <string name="chapters">목차</string>
+    <string name="progress">진행률</string>
+    <string name="chapter">장</string>
+    <string name="page">페이지</string>
+    <string name="prev_page">이전 페이지</string>
+    <string name="next_page">다음 페이지</string>
+    <string name="toc">목차</string>
+    <string name="bookmark">책갈피</string>
+    <string name="bookmarks">책갈피 목록</string>
+
+    <string name="record">독서 기록</string>
+    <string name="record_timeline">타임라인</string>
+    <string name="record_chapters">장별 통계</string>
+    <string name="record_today">오늘</string>
+    <string name="record_total">누적</string>
+    <string name="record_empty">아직 독서 기록이 없습니다</string>
+
+    <string name="source_manage">책 소스 관리</string>
+    <string name="source_subscribe">소스 구독</string>
+    <string name="source_url">소스 주소</string>
+    <string name="source_name">이름</string>
+    <string name="source_enable">사용</string>
+    <string name="source_test">테스트</string>
+    <string name="source_import_hint">Legado 호환 JSON 또는 구독 URL을 붙여넣으세요</string>
+
+    <string name="replace_rules">정제 및 치환</string>
+    <string name="replace_pattern">찾기 (정규식)</string>
+    <string name="replace_with">바꾸기</string>
+    <string name="replace_enable">사용</string>
+    <string name="replace_hint">각 장을 표시하기 전에 적용됩니다</string>
+
+    <string name="manga">만화</string>
+    <string name="manga_dual">두 페이지</string>
+    <string name="manga_binarize">고대비</string>
+    <string name="audio">오디오북</string>
+    <string name="audio_play">재생</string>
+    <string name="audio_pause">일시정지</string>
+    <string name="audio_stop">정지</string>
+    <string name="audio_rate">속도</string>
+
+    <string name="font_size">글자 크기</string>
+    <string name="line_spacing">줄 간격</string>
+    <string name="theme">테마</string>
+    <string name="theme_light">흰 종이</string>
+    <string name="theme_invert">반전</string>
+    <string name="language">언어</string>
+    <string name="follow_system">시스템 설정 따르기</string>
+    <string name="eink_mode">전자잉크 모드</string>
+    <string name="eink_mode_summary">흑백 선과 글자만 사용, 애니메이션 없음</string>
+
+    <string name="about">정보</string>
+    <string name="version">버전</string>
+    <string name="license">GPL-3.0 라이선스</string>
+    <string name="clear_data">모든 데이터 지우기</string>
+    <string name="hint_gamepad">게임패드 및 페이지 넘김 키 지원</string>
+    <string name="hint_import">TXT 및 EPUB 지원</string>
+    <string name="error_network">네트워크 오류</string>
+    <string name="error_parse">파싱 오류</string>
+    <string name="error_load">불러오기 실패</string>
+    <string name="success">완료</string>
+    <string name="discover_empty">결과가 없습니다. 소스를 확인하세요</string>
+    <string name="discover_search_hint">활성 소스에서 책 검색</string>
+    <string name="source_json_input">소스 JSON</string>
+    <string name="subscribe_url_input">구독 URL</string>
+    <string name="add_subscription">구독 추가</string>
+</resources>

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Star Reader</string>
+    <string name="bookshelf">本棚</string>
+    <string name="discover">見つける</string>
+    <string name="my">マイページ</string>
+    <string name="settings">設定</string>
+
+    <string name="import_book">書籍を読み込む</string>
+    <string name="import_source">書籍ソースを読み込む</string>
+    <string name="search">検索</string>
+    <string name="add">追加</string>
+    <string name="edit">編集</string>
+    <string name="delete">削除</string>
+    <string name="save">保存</string>
+    <string name="cancel">キャンセル</string>
+    <string name="confirm">確定</string>
+    <string name="ok">OK</string>
+    <string name="back">戻る</string>
+    <string name="close">閉じる</string>
+    <string name="more">その他</string>
+    <string name="refresh">更新</string>
+    <string name="clear">クリア</string>
+
+    <string name="layout_list">リスト</string>
+    <string name="layout_grid">グリッド</string>
+    <string name="layout_compact">コンパクト</string>
+    <string name="group_all">すべて</string>
+    <string name="group_unread">未読</string>
+    <string name="group_read">既読</string>
+    <string name="note">メモ</string>
+    <string name="note_hint">この本のメモを入力</string>
+    <string name="no_books">書籍がありません。TXT または EPUB を読み込んでください</string>
+    <string name="no_sources">書籍ソースがありません。先に購読を追加してください</string>
+
+    <string name="read">読む</string>
+    <string name="continue_read">続きから</string>
+    <string name="chapters">目次</string>
+    <string name="progress">進捗</string>
+    <string name="chapter">章</string>
+    <string name="page">ページ</string>
+    <string name="prev_page">前のページ</string>
+    <string name="next_page">次のページ</string>
+    <string name="toc">目次</string>
+    <string name="bookmark">しおり</string>
+    <string name="bookmarks">しおり一覧</string>
+
+    <string name="record">読書記録</string>
+    <string name="record_timeline">タイムライン</string>
+    <string name="record_chapters">章別統計</string>
+    <string name="record_today">今日</string>
+    <string name="record_total">累計</string>
+    <string name="record_empty">読書記録はまだありません</string>
+
+    <string name="source_manage">書籍ソース管理</string>
+    <string name="source_subscribe">ソース購読</string>
+    <string name="source_url">ソース URL</string>
+    <string name="source_name">名前</string>
+    <string name="source_enable">有効</string>
+    <string name="source_test">テスト</string>
+    <string name="source_import_hint">Legado 互換の JSON または購読 URL を貼り付け</string>
+
+    <string name="replace_rules">浄化と置換</string>
+    <string name="replace_pattern">検索（正規表現）</string>
+    <string name="replace_with">置換後</string>
+    <string name="replace_enable">有効</string>
+    <string name="replace_hint">各章の表示前に適用されます</string>
+
+    <string name="manga">漫画</string>
+    <string name="manga_dual">見開き</string>
+    <string name="manga_binarize">高コントラスト</string>
+    <string name="audio">オーディオブック</string>
+    <string name="audio_play">再生</string>
+    <string name="audio_pause">一時停止</string>
+    <string name="audio_stop">停止</string>
+    <string name="audio_rate">速度</string>
+
+    <string name="font_size">文字サイズ</string>
+    <string name="line_spacing">行間</string>
+    <string name="theme">テーマ</string>
+    <string name="theme_light">白紙</string>
+    <string name="theme_invert">反転</string>
+    <string name="language">言語</string>
+    <string name="follow_system">システムに従う</string>
+    <string name="eink_mode">電子インクモード</string>
+    <string name="eink_mode_summary">白黒の線と文字のみ、アニメーションなし</string>
+
+    <string name="about">情報</string>
+    <string name="version">バージョン</string>
+    <string name="license">GPL-3.0 ライセンス</string>
+    <string name="clear_data">すべてのデータを消去</string>
+    <string name="hint_gamepad">ゲームパッドとページ送りキーに対応</string>
+    <string name="hint_import">TXT と EPUB に対応</string>
+    <string name="error_network">ネットワークエラー</string>
+    <string name="error_parse">解析エラー</string>
+    <string name="error_load">読み込みに失敗しました</string>
+    <string name="success">完了</string>
+    <string name="discover_empty">結果がありません。ソースを確認してください</string>
+    <string name="discover_search_hint">有効なソースから書籍を検索</string>
+    <string name="source_json_input">ソース JSON</string>
+    <string name="subscribe_url_input">購読 URL</string>
+    <string name="add_subscription">購読を追加</string>
+</resources>

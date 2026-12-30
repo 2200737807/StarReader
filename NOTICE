@@ -1,0 +1,13 @@
+Star Reader (Clean Architecture Edition)
+Copyright (C) 2026 Star Reader contributors
+
+This is an independent, from-scratch Android application. It does not include
+source code from Legado, legado-with-MD3, or crosspoint-reader.
+
+Design references and compatibility notes:
+- Book source JSON structure and discovery rule concepts follow the open
+  Legado ecosystem convention for interoperability.
+- E-ink refresh and typography principles are inspired by crosspoint-reader
+  (MIT License, Copyright (C) CrossPoint Reader organization).
+
+Star Reader is distributed under the GNU General Public License v3.0; see LICENSE.

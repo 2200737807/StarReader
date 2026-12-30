@@ -1,0 +1,92 @@
+package com.starreader.app.model
+
+import kotlinx.serialization.Serializable
+
+enum class BookType { TEXT, EPUB, MANGA, ONLINE }
+
+@Serializable
+data class Chapter(
+    val title: String,
+    val url: String,
+    val index: Int,
+)
+
+@Serializable
+data class Book(
+    val id: String,
+    val title: String,
+    val author: String = "",
+    val sourceName: String = "Local",
+    val sourceUrl: String = "",
+    val type: BookType = BookType.TEXT,
+    val chapters: List<Chapter> = emptyList(),
+    var note: String = "",
+    var chapterIndex: Int = 0,
+    var pageProgress: Int = 0,
+    var finished: Boolean = false,
+    var lastReadAt: Long = 0L,
+    var addedAt: Long = 0L,
+    val bookmarks: MutableList<Int> = mutableListOf(),
+)
+
+@Serializable
+data class BookSource(
+    val url: String,
+    val name: String = "",
+    val enabled: Boolean = true,
+    val searchUrl: String = "",
+    val discoverUrl: String = "",
+    val bookListSelector: String = "",
+    val nameSelector: String = "",
+    val authorSelector: String = "",
+    val urlSelector: String = "a[href]",
+    val chapterListSelector: String = "",
+    val chapterNameSelector: String = "",
+    val chapterUrlSelector: String = "a[href]",
+    val contentSelector: String = "",
+)
+
+@Serializable
+data class Subscription(
+    val url: String,
+    val name: String = "",
+)
+
+@Serializable
+data class ReplaceRule(
+    val id: String,
+    val pattern: String,
+    val replacement: String = "",
+    val enabled: Boolean = true,
+)
+
+@Serializable
+data class ReadEvent(
+    val timestamp: Long,
+    val bookId: String,
+    val bookTitle: String,
+    val chapterIndex: Int,
+    val chapterTitle: String,
+    val durationMs: Long = 0L,
+)
+
+@Serializable
+data class AppSettings(
+    val language: String = "auto",
+    val invert: Boolean = false,
+    val fontSize: Int = 18,
+    val lineSpacing: Int = 8,
+    val shelfLayout: String = "list",
+    val group: String = "all",
+    val binarize: Boolean = false,
+)
+
+@Serializable
+data class AppState(
+    val books: MutableList<Book> = mutableListOf(),
+    val sources: MutableList<BookSource> = mutableListOf(),
+    val subscriptions: MutableList<Subscription> = mutableListOf(),
+    val rules: MutableList<ReplaceRule> = mutableListOf(),
+    val events: MutableList<ReadEvent> = mutableListOf(),
+    val settings: AppSettings = AppSettings(),
+)
