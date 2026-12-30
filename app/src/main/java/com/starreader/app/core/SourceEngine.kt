@@ -813,6 +813,26 @@ object SourceEngine {
         }.getOrDefault(RequestSpec(url))
     }
 
+    // ---------------------------------------------------------------- 测试辅助
+
+    internal fun debugEvalList(rule: String, text: String, baseUrl: String): List<String> {
+        val source = BookSource(url = baseUrl)
+        val ctx = EvalCtx(source, baseUrl)
+        return evalList(rule, parseContent(text, baseUrl), ctx).map { it.text }
+    }
+
+    internal fun debugEvalString(rule: String, text: String, baseUrl: String, page: Int = 1): String {
+        val source = BookSource(url = baseUrl)
+        val ctx = EvalCtx(source, baseUrl, page = page)
+        return evalString(rule, parseContent(text, baseUrl), ctx)
+    }
+
+    internal fun debugTemplate(template: String, page: Int, key: String = ""): String {
+        val source = BookSource(url = "https://example.com/")
+        val ctx = EvalCtx(source, source.url, page = page, key = key, encodedKey = key)
+        return fillTemplates(template, Content("", source.url), ctx)
+    }
+
     // ---------------------------------------------------------------- 选择器
 
     /** 将 Legado 选择器语法转换为 CSS 候选列表：返回 (css, 提取属性) 的列表，css 为空表示节点自身。 */

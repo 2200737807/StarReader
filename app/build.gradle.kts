@@ -63,4 +63,5 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.rhino)
+    testImplementation("junit:junit:4.13.2")
 }
