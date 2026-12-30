@@ -165,4 +165,14 @@
     <string name="mark_unread">읽지 않음으로 표시</string>
     <string name="confirm_delete_book">이 책과 로컬 파일을 삭제할까요?</string>
     <string name="reader_settings">읽기 옵션</string>
+
+    <string name="batch_manage">일괄</string>
+    <string name="batch_exit">완료</string>
+    <string name="select_all">전체 선택</string>
+    <string name="unselect_all">선택 해제</string>
+    <string name="selected_count">%1$d개 선택</string>
+    <string name="source_disable">비활성화</string>
+    <string name="confirm_batch_delete">선택한 소스 %1$d개를 삭제할까요?</string>
+    <string name="batch_delete">일괄 삭제</string>
+    <string name="batch_deleted">소스 %1$d개를 삭제했습니다</string>
 </resources>

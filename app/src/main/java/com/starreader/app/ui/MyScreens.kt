@@ -398,6 +398,13 @@ fun SourcesScreen(onBack: () -> Unit) {
     var pendingDelete by remember { mutableStateOf<BookSource?>(null) }
     var query by remember { mutableStateOf("") }
     var groupFilter by remember { mutableStateOf("") }
+    var batchMode by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var confirmBatchDelete by remember { mutableStateOf(false) }
+
+    val visibleUrls = filtered.map { it.url }
+    val selectedVisible = selected.intersect(visibleUrls.toSet())
+    val allVisibleSelected = visibleUrls.isNotEmpty() && selectedVisible.size == visibleUrls.size
 
     val networkError = stringResource(R.string.error_network)
     val noParsed = stringResource(R.string.no_source_parsed)
@@ -484,12 +491,78 @@ fun SourcesScreen(onBack: () -> Unit) {
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(10.dp))
-            Column {
+            EInkMiniButton(
+                text = stringResource(if (batchMode) R.string.batch_exit else R.string.batch_manage),
+                onClick = {
+                    batchMode = !batchMode
+                    selected = emptySet()
+                    message = ""
+                },
+                selected = batchMode,
+            )
+        }
+
+        if (batchMode) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                EInkChip(
+                    text = stringResource(if (allVisibleSelected) R.string.unselect_all else R.string.select_all),
+                    selected = allVisibleSelected,
+                    onClick = {
+                        selected = if (allVisibleSelected) {
+                            selected - visibleUrls.toSet()
+                        } else {
+                            selected + visibleUrls
+                        }
+                    },
+                )
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    text = stringResource(R.string.selected_count, selectedVisible.size),
+                    color = c.fg,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.width(10.dp))
+                EInkMiniButton(
+                    text = stringResource(R.string.source_enable),
+                    onClick = {
+                        Store.setSourcesEnabled(selectedVisible, true)
+                        selected = emptySet()
+                    },
+                )
+                Spacer(Modifier.width(6.dp))
+                EInkMiniButton(
+                    text = stringResource(R.string.source_disable),
+                    onClick = {
+                        Store.setSourcesEnabled(selectedVisible, false)
+                        selected = emptySet()
+                    },
+                )
+                Spacer(Modifier.width(6.dp))
+                EInkMiniButton(
+                    text = stringResource(R.string.delete),
+                    onClick = { if (selectedVisible.isNotEmpty()) confirmBatchDelete = true },
+                )
+            }
+            EInkHairline()
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 EInkMiniButton(stringResource(R.string.enable_all), onClick = {
                     Store.setAllSourcesEnabled(true)
                     message = ""
                 })
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.width(6.dp))
                 EInkMiniButton(stringResource(R.string.disable_all), onClick = {
                     Store.setAllSourcesEnabled(false)
                     message = ""
@@ -606,6 +679,11 @@ fun SourcesScreen(onBack: () -> Unit) {
                     SourceRow(
                         source = source,
                         testing = testingUrl == source.url,
+                        batchMode = batchMode,
+                        selected = source.url in selected,
+                        onSelect = {
+                            selected = if (source.url in selected) selected - source.url else selected + source.url
+                        },
                         onToggle = { Store.setSourceEnabled(source.url, !source.enabled) },
                         onTest = {
                             scope.launch {
@@ -743,12 +821,45 @@ fun SourcesScreen(onBack: () -> Unit) {
             }
         }
     }
+
+    if (confirmBatchDelete) {
+        EInkDialog(
+            title = stringResource(R.string.batch_delete),
+            onDismiss = { confirmBatchDelete = false },
+        ) {
+            Text(
+                text = stringResource(R.string.confirm_batch_delete, selectedVisible.size),
+                color = c.fg,
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+            )
+            Spacer(Modifier.height(12.dp))
+            Row {
+                EInkButton(
+                    text = stringResource(R.string.delete),
+                    onClick = {
+                        val removed = Store.removeSources(selectedVisible)
+                        selected = selected - selectedVisible
+                        confirmBatchDelete = false
+                        batchMode = false
+                        message = context.getString(R.string.batch_deleted, removed)
+                    },
+                    filled = true,
+                )
+                Spacer(Modifier.width(8.dp))
+                EInkButton(stringResource(R.string.cancel), onClick = { confirmBatchDelete = false })
+            }
+        }
+    }
 }
 
 @Composable
 private fun SourceRow(
     source: BookSource,
     testing: Boolean,
+    batchMode: Boolean = false,
+    selected: Boolean = false,
+    onSelect: () -> Unit = {},
     onToggle: () -> Unit,
     onTest: () -> Unit,
     onDelete: () -> Unit,
@@ -756,23 +867,22 @@ private fun SourceRow(
     val c = LocalEInkColors.current
     val context = LocalContext.current
     val categories = remember(source.url, source.exploreUrl) { SourceEngine.exploreCategories(source) }
+    val rowClick = if (batchMode) onSelect else onToggle
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .background(if (batchMode && selected) c.faint else c.bg)
+            .eInkClickable(rowClick)
             .padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            modifier = Modifier
-                .eInkClickable(onToggle)
-                .padding(end = 10.dp),
+            modifier = Modifier.padding(end = 10.dp),
         ) {
-            EInkCheckMark(checked = source.enabled, size = 22.dp)
+            EInkCheckMark(checked = if (batchMode) selected else source.enabled, size = 22.dp)
         }
         Column(
-            modifier = Modifier
-                .weight(1f)
-                .eInkClickable(onToggle),
+            modifier = Modifier.weight(1f),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -811,13 +921,15 @@ private fun SourceRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Spacer(Modifier.width(6.dp))
-        EInkMiniButton(
-            text = if (testing) stringResource(R.string.source_testing) else stringResource(R.string.source_test),
-            onClick = onTest,
-        )
-        Spacer(Modifier.width(2.dp))
-        EInkIconButton(icon = EInkIconType.DELETE, onClick = onDelete, size = 32.dp)
+        if (!batchMode) {
+            Spacer(Modifier.width(6.dp))
+            EInkMiniButton(
+                text = if (testing) stringResource(R.string.source_testing) else stringResource(R.string.source_test),
+                onClick = onTest,
+            )
+            Spacer(Modifier.width(2.dp))
+            EInkIconButton(icon = EInkIconType.DELETE, onClick = onDelete, size = 32.dp)
+        }
     }
     EInkHairline()
 }

@@ -92,8 +92,23 @@ object Store {
         commit()
     }
 
+    fun removeSources(urls: Set<String>): Int {
+        if (urls.isEmpty()) return 0
+        val before = state.sources.size
+        state.sources.removeAll { it.url in urls }
+        val removed = before - state.sources.size
+        if (removed > 0) commit()
+        return removed
+    }
+
     fun setSourceEnabled(url: String, enabled: Boolean) {
         state.sources.firstOrNull { it.url == url }?.let { it.enabled = enabled }
+        commit()
+    }
+
+    fun setSourcesEnabled(urls: Set<String>, enabled: Boolean) {
+        if (urls.isEmpty()) return
+        state.sources.forEach { if (it.url in urls) it.enabled = enabled }
         commit()
     }
 

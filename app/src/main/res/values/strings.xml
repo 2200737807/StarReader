@@ -165,4 +165,14 @@
     <string name="mark_unread">Mark as unread</string>
     <string name="confirm_delete_book">Delete this book and its local files?</string>
     <string name="reader_settings">Reading options</string>
+
+    <string name="batch_manage">Batch</string>
+    <string name="batch_exit">Done</string>
+    <string name="select_all">Select all</string>
+    <string name="unselect_all">Clear</string>
+    <string name="selected_count">%1$d selected</string>
+    <string name="source_disable">Disable</string>
+    <string name="confirm_batch_delete">Delete %1$d selected sources?</string>
+    <string name="batch_delete">Delete selected</string>
+    <string name="batch_deleted">Deleted %1$d sources</string>
 </resources>
