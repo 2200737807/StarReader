@@ -158,6 +158,8 @@ object JsEngine {
             define("getString") { args -> "" }
         }
 
+        override fun getClassName(): String = "JavaBridge"
+
         private fun define(name: String, body: (Array<Any?>) -> Any?) {
             val function = object : BaseFunction() {
                 override fun call(cx: Context, scope: Scriptable, thisObj: Scriptable?, args: Array<Any?>): Any? =
