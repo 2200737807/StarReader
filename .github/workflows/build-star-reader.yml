@@ -29,7 +29,7 @@ jobs:
       PRODUCT: ${{ github.event.inputs.product || 'appCore' }}
     steps:
       - name: Checkout Star Reader
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           submodules: true
 
