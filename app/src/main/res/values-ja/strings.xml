@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Star Reader</string>
+    <string name="app_name_a">Star Reader</string>
+    <string name="receiving_shared_label">Star Reader · 検索</string>
+    <string name="bookshelf">本棚</string>
+    <string name="discovery">発見</string>
+    <string name="my">マイページ</string>
+    <string name="reading">読書</string>
+    <string name="book_source">書籍ソース</string>
+    <string name="book_source_manage">ソース管理</string>
+    <string name="read_record">読書記録</string>
+    <string name="menu_replace_rule">消去・置換</string>
+    <string name="read_aloud">読み上げ</string>
+    <string name="bookshelf_layout">本棚レイアウト</string>
+    <string name="bookshelf_management">本棚管理</string>
+    <string name="menu_mark">ノート</string>
+    <string name="menu_action_group">グループ</string>
+    <string name="e_ink_mode">E-Ink モード</string>
+    <string name="e_ink_mode_detail">アニメーションを無効にし、電子ペーパー向けに最適化します</string>
+    <string name="eink_theme">E-Ink テーマ</string>
+    <string name="eink_theme_desc">電子ペーパー表示</string>
+    <string name="eink_global_mode_title">電子ペーパーモード</string>
+    <string name="eink_global_mode_summary">電子ペーパーテーマを適用し、全体のアニメーションを無効にします</string>
+    <string name="manga_epaper">電子ペーパー</string>
+    <string name="manga_reader_eink">電子ペーパーモード</string>
+    <string name="manga_reader_eink_threshold">電子ペーパーしきい値</string>
+    <string name="read_style">読書スタイル</string>
+    <string name="read_type">読書モード</string>
+    <string name="menu_backup">ホーム</string>
+    <string name="menu_restore">復元</string>
+    <string name="menu_import_old">読書データをインポート</string>
+    <string name="language">言語</string>
+    <string name="search">検索</string>
+    <string name="bookmark">しおり</string>
+    <string name="chapter">章</string>
+    <string name="audio">音声</string>
+    <string name="group">グループ</string>
+    <string name="theme">テーマ</string>
+    <string name="about">情報</string>
+    <string name="version">バージョン</string>
+    <string name="help">ヘルプ</string>
+    <string name="refresh">更新</string>
+    <string name="sort">並び替え</string>
+    <string name="more">その他</string>
+    <string name="cancel">キャンセル</string>
+    <string name="confirm">確認</string>
+    <string name="ok">OK</string>
+    <string name="delete">削除</string>
+    <string name="edit">編集</string>
+    <string name="save">保存</string>
+    <string name="add">追加</string>
+    <string name="back">戻る</string>
+    <string name="close">閉じる</string>
+    <string-array name="language">
+        <item>システムに従う</item>
+        <item>簡体字中国語</item>
+        <item>繁体字中国語</item>
+        <item>英語</item>
+        <item>日本語</item>
+        <item>韓国語</item>
+    </string-array>
+</resources>

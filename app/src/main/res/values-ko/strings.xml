@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Star Reader</string>
+    <string name="app_name_a">Star Reader</string>
+    <string name="receiving_shared_label">Star Reader · 검색</string>
+    <string name="bookshelf">서재</string>
+    <string name="discovery">발견</string>
+    <string name="my">내 서재</string>
+    <string name="reading">읽기</string>
+    <string name="book_source">책 소스</string>
+    <string name="book_source_manage">소스 관리</string>
+    <string name="read_record">읽기 기록</string>
+    <string name="menu_replace_rule">정제 및 치환</string>
+    <string name="read_aloud">읽어주기</string>
+    <string name="bookshelf_layout">서재 레이아웃</string>
+    <string name="bookshelf_management">서재 관리</string>
+    <string name="menu_mark">메모</string>
+    <string name="menu_action_group">그룹</string>
+    <string name="e_ink_mode">E-Ink 모드</string>
+    <string name="e_ink_mode_detail">애니메이션을 끄고 전자잉크 화면에 맞게 최적화합니다</string>
+    <string name="eink_theme">E-Ink 테마</string>
+    <string name="eink_theme_desc">전자잉크 표시</string>
+    <string name="eink_global_mode_title">전자잉크 모드</string>
+    <string name="eink_global_mode_summary">전자잉크 테마를 적용하고 전체 애니메이션을 끕니다</string>
+    <string name="manga_epaper">전자잉크</string>
+    <string name="manga_reader_eink">전자잉크 모드</string>
+    <string name="manga_reader_eink_threshold">전자잉크 임계값</string>
+    <string name="read_style">읽기 스타일</string>
+    <string name="read_type">읽기 모드</string>
+    <string name="menu_backup">홈</string>
+    <string name="menu_restore">복원</string>
+    <string name="menu_import_old">독서 데이터 가져오기</string>
+    <string name="language">언어</string>
+    <string name="search">검색</string>
+    <string name="bookmark">책갈피</string>
+    <string name="chapter">장</string>
+    <string name="audio">오디오</string>
+    <string name="group">그룹</string>
+    <string name="theme">테마</string>
+    <string name="about">정보</string>
+    <string name="version">버전</string>
+    <string name="help">도움말</string>
+    <string name="refresh">새로고침</string>
+    <string name="sort">정렬</string>
+    <string name="more">더보기</string>
+    <string name="cancel">취소</string>
+    <string name="confirm">확인</string>
+    <string name="ok">확인</string>
+    <string name="delete">삭제</string>
+    <string name="edit">편집</string>
+    <string name="save">저장</string>
+    <string name="add">추가</string>
+    <string name="back">뒤로</string>
+    <string name="close">닫기</string>
+    <string-array name="language">
+        <item>시스템 설정 따르기</item>
+        <item>간체 중국어</item>
+        <item>번체 중국어</item>
+        <item>영어</item>
+        <item>일본어</item>
+        <item>한국어</item>
+    </string-array>
+</resources>

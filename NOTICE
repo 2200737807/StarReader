@@ -1,0 +1,17 @@
+Star Reader
+Copyright (C) 2026 Star Reader contributors
+
+This project is a derivative work of:
+
+1. Legado with MD3 (https://github.com/HapeLee/legado-with-MD3)
+   Copyright (C) HapeLee and contributors
+   Licensed under GNU General Public License v3.0 (GPL-3.0), see LICENSE.
+   Legado with MD3 is itself based on Legado (https://github.com/gedoor/legado).
+
+2. Design and reading-strategy references from CrossPoint Reader
+   (https://github.com/crosspoint-reader/crosspoint-reader)
+   Copyright (C) 2025 CrossPoint Reader organization
+   Licensed under MIT for original CrossPoint code.
+
+Star Reader is distributed under GPL-3.0. Upstream copyright notices and
+third-party library licenses are preserved in their respective files.
