@@ -100,4 +100,19 @@
     <string name="source_json_input">소스 JSON</string>
     <string name="subscribe_url_input">구독 URL</string>
     <string name="add_subscription">구독 추가</string>
+    <string name="source_summary">활성 %1$d / 전체 %2$d</string>
+    <string name="enable_all">모두 활성화</string>
+    <string name="disable_all">모두 비활성화</string>
+    <string name="source_enabled_tag">활성</string>
+    <string name="source_disabled_tag">비활성</string>
+    <string name="source_testing">테스트 중…</string>
+    <string name="source_test_result">테스트 결과</string>
+    <string name="source_categories_count">탐색 카테고리 %1$d개</string>
+    <string name="all_sources">전체 소스</string>
+    <string name="loading">불러오는 중…</string>
+    <string name="no_categories">이 소스에는 탐색 카테고리가 없습니다. 검색을 사용하세요</string>
+    <string name="manage_sources">소스 관리</string>
+    <string name="import_done">소스 %1$d개를 가져왔습니다</string>
+    <string name="no_source_parsed">유효한 소스를 찾지 못했습니다</string>
+    <string name="confirm_delete_source">이 소스를 삭제할까요?</string>
 </resources>

@@ -100,4 +100,19 @@
     <string name="source_json_input">书源 JSON</string>
     <string name="subscribe_url_input">订阅链接</string>
     <string name="add_subscription">添加订阅</string>
+    <string name="source_summary">已启用 %1$d / 共 %2$d</string>
+    <string name="enable_all">全部启用</string>
+    <string name="disable_all">全部停用</string>
+    <string name="source_enabled_tag">启用</string>
+    <string name="source_disabled_tag">停用</string>
+    <string name="source_testing">测试中…</string>
+    <string name="source_test_result">测试结果</string>
+    <string name="source_categories_count">%1$d 个发现分类</string>
+    <string name="all_sources">全部书源</string>
+    <string name="loading">加载中…</string>
+    <string name="no_categories">该书源未提供发现分类，可直接搜索</string>
+    <string name="manage_sources">管理书源</string>
+    <string name="import_done">已导入 %1$d 个书源</string>
+    <string name="no_source_parsed">未解析到有效书源</string>
+    <string name="confirm_delete_source">确认删除该书源？</string>
 </resources>

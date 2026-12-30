@@ -100,4 +100,19 @@
     <string name="source_json_input">ソース JSON</string>
     <string name="subscribe_url_input">購読 URL</string>
     <string name="add_subscription">購読を追加</string>
+    <string name="source_summary">有効 %1$d / 全 %2$d</string>
+    <string name="enable_all">すべて有効化</string>
+    <string name="disable_all">すべて無効化</string>
+    <string name="source_enabled_tag">有効</string>
+    <string name="source_disabled_tag">無効</string>
+    <string name="source_testing">テスト中…</string>
+    <string name="source_test_result">テスト結果</string>
+    <string name="source_categories_count">探索カテゴリ %1$d 件</string>
+    <string name="all_sources">すべてのソース</string>
+    <string name="loading">読み込み中…</string>
+    <string name="no_categories">このソースには探索カテゴリがありません。検索をご利用ください</string>
+    <string name="manage_sources">ソース管理</string>
+    <string name="import_done">%1$d 件のソースを追加しました</string>
+    <string name="no_source_parsed">有効なソースを解析できませんでした</string>
+    <string name="confirm_delete_source">このソースを削除しますか？</string>
 </resources>

@@ -100,4 +100,19 @@
     <string name="source_json_input">Source JSON</string>
     <string name="subscribe_url_input">Subscription URL</string>
     <string name="add_subscription">Add subscription</string>
+    <string name="source_summary">Enabled %1$d / %2$d</string>
+    <string name="enable_all">Enable all</string>
+    <string name="disable_all">Disable all</string>
+    <string name="source_enabled_tag">ON</string>
+    <string name="source_disabled_tag">OFF</string>
+    <string name="source_testing">Testing…</string>
+    <string name="source_test_result">Test result</string>
+    <string name="source_categories_count">%1$d explore categories</string>
+    <string name="all_sources">All sources</string>
+    <string name="loading">Loading…</string>
+    <string name="no_categories">This source has no explore categories. Use search instead.</string>
+    <string name="manage_sources">Manage sources</string>
+    <string name="import_done">Imported %1$d sources</string>
+    <string name="no_source_parsed">No valid source parsed</string>
+    <string name="confirm_delete_source">Delete this source?</string>
 </resources>

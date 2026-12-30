@@ -34,16 +34,29 @@ data class BookSource(
     val url: String,
     val name: String = "",
     var enabled: Boolean = true,
+    val group: String = "",
     val searchUrl: String = "",
     val discoverUrl: String = "",
+    val exploreUrl: String = "",
     val bookListSelector: String = "",
     val nameSelector: String = "",
     val authorSelector: String = "",
+    val coverSelector: String = "",
     val urlSelector: String = "a[href]",
+    val exploreBookListSelector: String = "",
+    val exploreNameSelector: String = "",
+    val exploreAuthorSelector: String = "",
+    val exploreUrlSelector: String = "",
     val chapterListSelector: String = "",
     val chapterNameSelector: String = "",
     val chapterUrlSelector: String = "a[href]",
     val contentSelector: String = "",
+)
+
+@Serializable
+data class ExploreCategory(
+    val name: String,
+    val url: String,
 )
 
 @Serializable

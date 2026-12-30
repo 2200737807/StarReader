@@ -114,6 +114,24 @@ fun EInkButton(
 }
 
 @Composable
+fun EInkMiniButton(
+    text: String,
+    onClick: () -> Unit,
+    selected: Boolean = false,
+) {
+    val c = LocalEInkColors.current
+    Box(
+        modifier = Modifier
+            .border(1.dp, c.line, RoundedCornerShape(0.dp))
+            .background(if (selected) c.fg else c.bg)
+            .eInkClickable(onClick)
+            .padding(horizontal = 8.dp, vertical = 5.dp),
+    ) {
+        Text(text = text, color = if (selected) c.bg else c.fg, fontSize = 12.sp)
+    }
+}
+
+@Composable
 fun EInkChip(
     text: String,
     selected: Boolean,

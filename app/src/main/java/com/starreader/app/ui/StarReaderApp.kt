@@ -122,7 +122,10 @@ private fun StarReaderContent(activity: MainActivity) {
                             onImportManga = { importManga.launch(arrayOf("image/*")) },
                         )
 
-                        tab == "discover" -> DiscoverScreen { book -> readerBook = book }
+                        tab == "discover" -> DiscoverScreen(
+                            onOpenOnlineBook = { book -> readerBook = book },
+                            onManageSources = { overlay = "sources" },
+                        )
                         else -> MyScreen { target -> overlay = target }
                     }
                 }

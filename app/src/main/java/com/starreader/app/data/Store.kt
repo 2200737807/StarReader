@@ -73,10 +73,13 @@ object Store {
         var added = 0
         for (source in incoming) {
             if (source.url.isBlank()) continue
-            val existing = state.sources.firstOrNull { it.url == source.url }
-            if (existing == null) {
+            val index = state.sources.indexOfFirst { it.url == source.url }
+            if (index < 0) {
                 state.sources.add(source)
                 added++
+            } else {
+                // 重复导入时更新规则与分类，保留用户当前的启用状态
+                state.sources[index] = source.copy(enabled = state.sources[index].enabled)
             }
         }
         commit()
@@ -90,6 +93,11 @@ object Store {
 
     fun setSourceEnabled(url: String, enabled: Boolean) {
         state.sources.firstOrNull { it.url == url }?.let { it.enabled = enabled }
+        commit()
+    }
+
+    fun setAllSourcesEnabled(enabled: Boolean) {
+        state.sources.forEach { it.enabled = enabled }
         commit()
     }
 

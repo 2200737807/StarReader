@@ -1,16 +1,20 @@
 package com.starreader.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,15 +22,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.starreader.app.MainActivity
 import com.starreader.app.R
 import com.starreader.app.core.SourceEngine
 import com.starreader.app.data.Store
+import com.starreader.app.model.BookSource
 import com.starreader.app.model.ReplaceRule
 import com.starreader.app.model.Subscription
 import kotlinx.coroutines.launch
@@ -132,68 +140,323 @@ fun SourcesScreen(onBack: () -> Unit) {
     @Suppress("UNUSED_VARIABLE")
     val version = Store.version
     val c = LocalEInkColors.current
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val sources = Store.state.sources
+    val subscriptions = Store.state.subscriptions
+    val enabledCount = sources.count { it.enabled }
+
+    var dialog by remember { mutableStateOf<String?>(null) }
     var jsonInput by remember { mutableStateOf("") }
     var subInput by remember { mutableStateOf("") }
+    var dialogError by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
-    val networkError = stringResource(R.string.error_network)
+    var testingUrl by remember { mutableStateOf("") }
+    var testResult by remember { mutableStateOf<String?>(null) }
+    var pendingDelete by remember { mutableStateOf<BookSource?>(null) }
 
-    EInkScreen(stringResource(R.string.source_manage), onBack) {
+    val networkError = stringResource(R.string.error_network)
+    val noParsed = stringResource(R.string.no_source_parsed)
+
+    EInkScreen(
+        title = stringResource(R.string.source_manage),
+        onBack = onBack,
+        actions = {
+            EInkMiniButton(stringResource(R.string.import_source), onClick = {
+                dialogError = ""
+                dialog = "json"
+            })
+            Spacer(Modifier.width(6.dp))
+            EInkMiniButton(stringResource(R.string.add_subscription), onClick = {
+                dialogError = ""
+                dialog = "sub"
+            })
+        },
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.source_summary, enabledCount, sources.size),
+                color = c.fg,
+                fontSize = 13.sp,
+                modifier = Modifier.weight(1f),
+            )
+            EInkMiniButton(stringResource(R.string.enable_all), onClick = {
+                Store.setAllSourcesEnabled(true)
+                message = ""
+            })
+            Spacer(Modifier.width(6.dp))
+            EInkMiniButton(stringResource(R.string.disable_all), onClick = {
+                Store.setAllSourcesEnabled(false)
+                message = ""
+            })
+        }
+        EInkDivider()
+        if (message.isNotBlank()) {
+            Text(
+                text = message,
+                color = c.fg,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+            )
+            EInkDivider()
+        }
         LazyColumn(Modifier.weight(1f)) {
-            item { EInkLabel(stringResource(R.string.source_import_hint)) }
-            item { EInkField(jsonInput, { jsonInput = it }, stringResource(R.string.source_json_input),
-                singleLine = false, modifier = Modifier.padding(horizontal = 8.dp)) }
-            item {
-                Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
-                    EInkButton(stringResource(R.string.import_source), onClick = {
-                        scope.launch {
-                            val added = Store.upsertSources(SourceEngine.importText(jsonInput))
-                            message = "$added"
-                            jsonInput = ""
-                        }
-                    })
-                }
-            }
-            item { EInkField(subInput, { subInput = it }, stringResource(R.string.subscribe_url_input),
-                modifier = Modifier.padding(horizontal = 8.dp)) }
-            item {
-                Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
-                    EInkButton(stringResource(R.string.add_subscription), onClick = {
-                        scope.launch {
-                            runCatching { SourceEngine.fetchSubscription(subInput.trim()) }
-                                .onSuccess { sources ->
-                                    val added = Store.upsertSources(sources)
-                                    Store.addSubscription(Subscription(subInput.trim()))
-                                    message = "$added"
-                                    subInput = ""
+            if (subscriptions.isNotEmpty()) {
+                item { EInkLabel("${stringResource(R.string.source_subscribe)} (${subscriptions.size})") }
+                items(subscriptions, key = { "sub:${it.url}" }) { sub ->
+                    EInkRow(
+                        title = sub.name.ifBlank { sub.url },
+                        subtitle = sub.url,
+                        trailing = {
+                            EInkMiniButton(stringResource(R.string.refresh), onClick = {
+                                scope.launch {
+                                    runCatching { SourceEngine.fetchSubscription(sub.url) }
+                                        .onSuccess { list ->
+                                            val added = Store.upsertSources(list)
+                                            message = context.getString(R.string.import_done, added)
+                                        }
+                                        .onFailure { message = it.message ?: networkError }
                                 }
-                                .onFailure { message = it.message ?: networkError }
-                        }
-                    })
+                            })
+                            Spacer(Modifier.width(4.dp))
+                            EInkMiniButton(stringResource(R.string.delete), onClick = {
+                                Store.removeSubscription(sub.url)
+                                message = ""
+                            })
+                        },
+                    )
                 }
             }
-            if (message.isNotBlank()) item { EInkLabel(message) }
-            item { EInkLabel(stringResource(R.string.source_subscribe) + " (${Store.state.subscriptions.size})") }
-            items(Store.state.subscriptions, key = { it.url }) { sub ->
-                EInkRow(sub.name.ifBlank { sub.url }, sub.url, onClick = { Store.removeSubscription(sub.url) },
-                    trailing = { Text("x", color = c.fg, fontSize = 13.sp) })
+            item { EInkLabel("${stringResource(R.string.source_manage)} (${sources.size})") }
+            if (sources.isEmpty()) {
+                item {
+                    Text(
+                        text = stringResource(R.string.no_sources),
+                        color = c.muted,
+                        fontSize = 13.sp,
+                        modifier = Modifier.padding(14.dp),
+                    )
+                }
             }
-            item { EInkLabel(stringResource(R.string.source_manage) + " (${Store.state.sources.size})") }
-            items(Store.state.sources, key = { it.url }) { source ->
-                EInkRow(
-                    title = source.name,
-                    subtitle = source.url,
-                    trailing = {
-                        Text(if (source.enabled) "[x]" else "[ ]", color = c.fg, fontSize = 13.sp,
-                            modifier = Modifier.eInkClickable { Store.setSourceEnabled(source.url, !source.enabled) }
-                                .padding(end = 6.dp))
-                        Text("del", color = c.fg, fontSize = 12.sp,
-                            modifier = Modifier.eInkClickable { Store.removeSource(source.url) })
+            items(sources, key = { "src:${it.url}" }) { source ->
+                SourceRow(
+                    source = source,
+                    testing = testingUrl == source.url,
+                    onToggle = { Store.setSourceEnabled(source.url, !source.enabled) },
+                    onTest = {
+                        scope.launch {
+                            testingUrl = source.url
+                            val result = runCatching { SourceEngine.test(source) }
+                                .getOrElse { it.message ?: networkError }
+                            testingUrl = ""
+                            val stateText = context.getString(
+                                if (source.enabled) R.string.source_enabled_tag else R.string.source_disabled_tag,
+                            )
+                            val categoryText = context.getString(
+                                R.string.source_categories_count,
+                                SourceEngine.exploreCategories(source).size,
+                            )
+                            testResult = "${source.name}\n${source.url}\n$stateText · $categoryText\n\n$result"
+                        }
                     },
+                    onDelete = { pendingDelete = source },
                 )
             }
         }
     }
+
+    if (dialog == "json") {
+        EInkDialog(stringResource(R.string.import_source), onDismiss = { dialog = null }) {
+            EInkLabel(stringResource(R.string.source_import_hint))
+            EInkField(
+                value = jsonInput,
+                onValueChange = { jsonInput = it },
+                label = stringResource(R.string.source_json_input),
+                singleLine = false,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+            if (dialogError.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(dialogError, color = c.fg, fontSize = 12.sp)
+            }
+            Spacer(Modifier.height(10.dp))
+            Row {
+                EInkButton(stringResource(R.string.confirm), onClick = {
+                    scope.launch {
+                        val parsed = runCatching { SourceEngine.importText(jsonInput) }
+                            .getOrElse { emptyList<BookSource>() }
+                        if (parsed.isEmpty()) {
+                            dialogError = noParsed
+                        } else {
+                            val added = Store.upsertSources(parsed)
+                            message = context.getString(R.string.import_done, added)
+                            jsonInput = ""
+                            dialog = null
+                        }
+                    }
+                })
+                Spacer(Modifier.width(8.dp))
+                EInkButton(stringResource(R.string.cancel), onClick = { dialog = null })
+            }
+        }
+    }
+
+    if (dialog == "sub") {
+        EInkDialog(stringResource(R.string.add_subscription), onDismiss = { dialog = null }) {
+            EInkLabel(stringResource(R.string.source_import_hint))
+            EInkField(
+                value = subInput,
+                onValueChange = { subInput = it },
+                label = stringResource(R.string.subscribe_url_input),
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+            if (dialogError.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(dialogError, color = c.fg, fontSize = 12.sp)
+            }
+            Spacer(Modifier.height(10.dp))
+            Row {
+                EInkButton(stringResource(R.string.confirm), onClick = {
+                    val url = subInput.trim()
+                    if (url.isNotBlank()) {
+                        scope.launch {
+                            runCatching { SourceEngine.fetchSubscription(url) }
+                                .onSuccess { list ->
+                                    if (list.isEmpty()) {
+                                        dialogError = noParsed
+                                    } else {
+                                        val added = Store.upsertSources(list)
+                                        Store.addSubscription(Subscription(url, list.firstOrNull()?.name.orEmpty()))
+                                        message = context.getString(R.string.import_done, added)
+                                        subInput = ""
+                                        dialog = null
+                                    }
+                                }
+                                .onFailure { dialogError = it.message ?: networkError }
+                        }
+                    }
+                })
+                Spacer(Modifier.width(8.dp))
+                EInkButton(stringResource(R.string.cancel), onClick = { dialog = null })
+            }
+        }
+    }
+
+    testResult?.let { result ->
+        EInkDialog(stringResource(R.string.source_test_result), onDismiss = { testResult = null }) {
+            Text(result, color = c.fg, fontSize = 13.sp, lineHeight = 20.sp)
+            Spacer(Modifier.height(12.dp))
+            EInkButton(stringResource(R.string.ok), onClick = { testResult = null })
+        }
+    }
+
+    pendingDelete?.let { target ->
+        EInkDialog(stringResource(R.string.confirm_delete_source), onDismiss = { pendingDelete = null }) {
+            Text(target.name, color = c.fg, fontSize = 15.sp)
+            Spacer(Modifier.height(4.dp))
+            Text(target.url, color = c.muted, fontSize = 12.sp)
+            Spacer(Modifier.height(12.dp))
+            Row {
+                EInkButton(stringResource(R.string.delete), onClick = {
+                    Store.removeSource(target.url)
+                    pendingDelete = null
+                })
+                Spacer(Modifier.width(8.dp))
+                EInkButton(stringResource(R.string.cancel), onClick = { pendingDelete = null })
+            }
+        }
+    }
+}
+
+@Composable
+private fun SourceRow(
+    source: BookSource,
+    testing: Boolean,
+    onToggle: () -> Unit,
+    onTest: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val c = LocalEInkColors.current
+    val context = LocalContext.current
+    val categories = remember(source.url, source.exploreUrl) { SourceEngine.exploreCategories(source) }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .width(22.dp)
+                .height(22.dp)
+                .border(1.dp, c.line, RoundedCornerShape(0.dp))
+                .background(if (source.enabled) c.fg else c.bg)
+                .eInkClickable(onToggle),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (source.enabled) {
+                Text("x", color = c.bg, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .eInkClickable(onToggle),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = source.name,
+                    color = c.fg,
+                    fontSize = 15.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = if (source.enabled) {
+                        stringResource(R.string.source_enabled_tag)
+                    } else {
+                        stringResource(R.string.source_disabled_tag)
+                    },
+                    color = if (source.enabled) c.fg else c.muted,
+                    fontSize = 11.sp,
+                    modifier = Modifier
+                        .border(1.dp, c.line, RoundedCornerShape(0.dp))
+                        .padding(horizontal = 4.dp, vertical = 1.dp),
+                )
+            }
+            Spacer(Modifier.height(3.dp))
+            Text(
+                text = buildString {
+                    if (source.group.isNotBlank()) append("[${source.group}] ")
+                    append(source.url)
+                    if (categories.isNotEmpty()) {
+                        append(" · ")
+                        append(context.getString(R.string.source_categories_count, categories.size))
+                    }
+                },
+                color = c.muted,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        EInkMiniButton(
+            text = if (testing) stringResource(R.string.source_testing) else stringResource(R.string.source_test),
+            onClick = onTest,
+        )
+        Spacer(Modifier.width(4.dp))
+        EInkMiniButton(text = stringResource(R.string.delete), onClick = onDelete)
+    }
+    EInkDivider()
 }
 
 @Composable
