@@ -388,7 +388,10 @@ object SourceEngine {
         val json = content.json
         if (json != null) {
             val expanded = if (rule.contains("{{")) fillTemplates(rule, content, ctx) else rule
-            return jsonSelect(json, expanded).map { Content(it.toString(), content.baseUrl, json = it) }
+            val selected = jsonSelect(json, expanded)
+            // 列表规则命中的若是数组节点，展开为多个条目
+            val flat = selected.flatMap { if (it is JsonArray) it.toList() else listOf(it) }
+            return flat.map { Content(it.toString(), content.baseUrl, json = it) }
         }
 
         val doc = content.element ?: return emptyList()
