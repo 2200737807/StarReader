@@ -210,8 +210,8 @@ fun EInkField(
         colors = TextFieldDefaults.colors(
             focusedTextColor = c.fg,
             unfocusedTextColor = c.fg,
-            focusedBorderColor = c.line,
-            unfocusedBorderColor = c.line,
+            focusedIndicatorColor = c.line,
+            unfocusedIndicatorColor = c.line,
             cursorColor = c.fg,
             focusedLabelColor = c.muted,
             unfocusedLabelColor = c.muted,
