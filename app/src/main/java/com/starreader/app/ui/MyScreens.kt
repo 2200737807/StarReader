@@ -402,10 +402,6 @@ fun SourcesScreen(onBack: () -> Unit) {
     var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
     var confirmBatchDelete by remember { mutableStateOf(false) }
 
-    val visibleUrls = filtered.map { it.url }
-    val selectedVisible = selected.intersect(visibleUrls.toSet())
-    val allVisibleSelected = visibleUrls.isNotEmpty() && selectedVisible.size == visibleUrls.size
-
     val networkError = stringResource(R.string.error_network)
     val noParsed = stringResource(R.string.no_source_parsed)
     val allGroupsLabel = stringResource(R.string.group_all)
@@ -417,6 +413,10 @@ fun SourcesScreen(onBack: () -> Unit) {
             .any { it.contains(query, ignoreCase = true) }
         groupOk && queryOk
     }
+
+    val visibleUrls = filtered.map { it.url }
+    val selectedVisible = selected.intersect(visibleUrls.toSet())
+    val allVisibleSelected = visibleUrls.isNotEmpty() && selectedVisible.size == visibleUrls.size
 
     val fileLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
