@@ -1,5 +1,7 @@
 package com.starreader.app.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -64,6 +66,20 @@ private fun StarReaderContent(activity: MainActivity) {
     var audioBook by remember { mutableStateOf<Book?>(null) }
     var error by remember { mutableStateOf("") }
 
+    // 系统返回键逐级回退：阅读器/漫画/有声书 → 二级页面 → 非书架 Tab 回到书架
+    BackHandler(
+        enabled = readerBook != null || mangaBook != null || audioBook != null ||
+            overlay != null || tab != "bookshelf",
+    ) {
+        when {
+            readerBook != null -> readerBook = null
+            mangaBook != null -> mangaBook = null
+            audioBook != null -> audioBook = null
+            overlay != null -> overlay = null
+            tab != "bookshelf" -> tab = "bookshelf"
+        }
+    }
+
     val importBooks = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments(),
     ) { uris ->
@@ -94,6 +110,16 @@ private fun StarReaderContent(activity: MainActivity) {
     BoxWithConstraints(Modifier.fillMaxSize().background(c.bg)) {
         val wide = maxWidth >= 840.dp
         val showNav = readerBook == null && mangaBook == null && audioBook == null && overlay == null
+
+        BackHandler(enabled = readerBook != null || mangaBook != null || audioBook != null || overlay != null || tab != "bookshelf") {
+            when {
+                readerBook != null -> readerBook = null
+                mangaBook != null -> mangaBook = null
+                audioBook != null -> audioBook = null
+                overlay != null -> overlay = null
+                tab != "bookshelf" -> tab = "bookshelf"
+            }
+        }
 
         val body: @Composable () -> Unit = {
             AppBody(
@@ -230,24 +256,18 @@ private fun BottomNav(current: String, onSelect: (String) -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Box(
-                    Modifier
-                        .width(22.dp)
-                        .height(2.dp)
-                        .background(if (active) c.fg else c.bg),
-                )
-                Spacer(Modifier.height(7.dp))
+                Spacer(Modifier.height(8.dp))
                 EInkIcon(
                     type = item.icon,
                     color = if (active) c.fg else c.muted,
-                    iconSize = 20.dp,
-                    strokeWidth = if (active) 1.8.dp else 1.4.dp,
+                    iconSize = 21.dp,
+                    strokeWidth = if (active) 1.8.dp else 1.3.dp,
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(5.dp))
                 Text(
                     text = stringResource(item.label),
                     color = if (active) c.fg else c.muted,
-                    fontSize = 11.sp,
+                    fontSize = 10.sp,
                     fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                 )
             }
@@ -275,8 +295,7 @@ private fun NavRail(current: String, onSelect: (String) -> Unit) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(66.dp)
-                        .background(if (active) c.faint else c.bg)
+                        .height(64.dp)
                         .eInkClickable { onSelect(item.key) },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -284,8 +303,8 @@ private fun NavRail(current: String, onSelect: (String) -> Unit) {
                         Box(
                             Modifier
                                 .align(Alignment.CenterStart)
-                                .width(3.dp)
-                                .height(34.dp)
+                                .width(2.dp)
+                                .height(28.dp)
                                 .background(c.fg),
                         )
                     }
@@ -294,13 +313,13 @@ private fun NavRail(current: String, onSelect: (String) -> Unit) {
                             type = item.icon,
                             color = if (active) c.fg else c.muted,
                             iconSize = 21.dp,
-                            strokeWidth = if (active) 1.8.dp else 1.4.dp,
+                            strokeWidth = if (active) 1.8.dp else 1.3.dp,
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
                             text = stringResource(item.label),
                             color = if (active) c.fg else c.muted,
-                            fontSize = 11.sp,
+                            fontSize = 10.sp,
                             fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                         )
                     }
@@ -311,7 +330,7 @@ private fun NavRail(current: String, onSelect: (String) -> Unit) {
             Modifier
                 .width(1.dp)
                 .fillMaxHeight()
-                .background(c.line),
+                .background(c.hairline),
         )
     }
 }

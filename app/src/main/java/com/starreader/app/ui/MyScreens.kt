@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.starreader.app.BuildConfig
 import com.starreader.app.MainActivity
 import com.starreader.app.R
 import com.starreader.app.core.SourceEngine
@@ -55,43 +56,22 @@ fun MyScreen(onNavigate: (String) -> Unit) {
     val c = LocalEInkColors.current
     Column(Modifier.fillMaxSize().background(c.bg).verticalScroll(rememberScrollState())) {
         EInkMainHeader(
-            eyebrow = "STAR READER · 03",
             title = stringResource(R.string.my),
-            subtitle = "${stringResource(R.string.version)} 2.0.0",
+            subtitle = "${stringResource(R.string.version)} ${BuildConfig.VERSION_NAME}",
         )
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 14.dp)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(1.dp, c.line, RoundedCornerShape(0.dp))
-                    .padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .width(48.dp)
-                        .height(48.dp)
-                        .background(c.fg),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    EInkIcon(EInkIconType.STAR, iconSize = 24.dp, color = c.bg)
-                }
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = "Star Reader",
-                        color = c.fg,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        text = stringResource(R.string.eink_mode_summary),
-                        color = c.muted,
-                        style = EInkType.caption,
-                    )
-                }
-            }
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp)) {
+            Text(
+                text = "Star Reader",
+                color = c.fg,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.eink_mode_summary),
+                color = c.muted,
+                style = EInkType.caption,
+            )
         }
         EInkSectionHeader(title = stringResource(R.string.my), index = "01")
         EInkDivider()
@@ -114,27 +94,19 @@ private fun MyMenuRow(icon: EInkIconType, title: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .eInkClickable(onClick)
-            .padding(horizontal = 14.dp, vertical = 14.dp),
+            .padding(horizontal = 20.dp, vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .width(34.dp)
-                .height(34.dp)
-                .border(1.dp, c.hairline, RoundedCornerShape(0.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            EInkIcon(icon, iconSize = 18.dp, color = c.fg)
-        }
-        Spacer(Modifier.width(14.dp))
+        EInkIcon(icon, iconSize = 19.dp, color = c.muted)
+        Spacer(Modifier.width(16.dp))
         Text(
             text = title,
             color = c.fg,
             fontSize = 15.sp,
-            fontWeight = FontWeight.Medium,
+            fontWeight = FontWeight.Normal,
             modifier = Modifier.weight(1f),
         )
-        EInkIcon(EInkIconType.CHEVRON_RIGHT, iconSize = 16.dp, color = c.muted)
+        EInkIcon(EInkIconType.CHEVRON_RIGHT, iconSize = 14.dp, color = c.muted, strokeWidth = 1.2.dp)
     }
     EInkHairline()
 }
@@ -177,6 +149,16 @@ fun SettingsScreen(activity: MainActivity, onBack: () -> Unit) {
         }
     }
 
+    val fontLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            val name = uri.lastPathSegment?.substringAfterLast('/') ?: "font.ttf"
+            val ok = Store.importCustomFont(context, uri, name)
+            message = context.getString(if (ok) R.string.font_import_ok else R.string.font_import_failed)
+        }
+    }
+
     EInkScreen(
         title = stringResource(R.string.settings),
         onBack = onBack,
@@ -189,7 +171,7 @@ fun SettingsScreen(activity: MainActivity, onBack: () -> Unit) {
                         text = message,
                         color = c.fg,
                         fontSize = 12.sp,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                     )
                 }
                 item { EInkHairline() }
@@ -197,7 +179,7 @@ fun SettingsScreen(activity: MainActivity, onBack: () -> Unit) {
 
             item { EInkSectionHeader(stringResource(R.string.appearance), "01") }
             item {
-                Column(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
                     Text(stringResource(R.string.language), color = c.muted, style = EInkType.caption)
                     Spacer(Modifier.height(6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -248,7 +230,7 @@ fun SettingsScreen(activity: MainActivity, onBack: () -> Unit) {
 
             item { EInkSectionHeader(stringResource(R.string.reading_settings), "02") }
             item {
-                Column(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
                     StepperLine(
                         label = stringResource(R.string.font_size),
                         value = settings.fontSize.toString(),
@@ -270,13 +252,43 @@ fun SettingsScreen(activity: MainActivity, onBack: () -> Unit) {
                     Spacer(Modifier.height(8.dp))
                     Text(stringResource(R.string.font_family), color = c.muted, style = EInkType.caption)
                     Spacer(Modifier.height(6.dp))
-                    Row {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         EInkChip(stringResource(R.string.font_sans), settings.fontFamily == "sans") {
                             Store.updateSettings { it.copy(fontFamily = "sans") }
                         }
                         Spacer(Modifier.width(6.dp))
                         EInkChip(stringResource(R.string.font_serif), settings.fontFamily == "serif") {
                             Store.updateSettings { it.copy(fontFamily = "serif") }
+                        }
+                        if (settings.customFontPath.isNotBlank()) {
+                            Spacer(Modifier.width(6.dp))
+                            EInkChip(
+                                text = settings.customFontName.ifBlank { stringResource(R.string.font_custom) },
+                                selected = settings.fontFamily == "custom",
+                                onClick = { Store.updateSettings { it.copy(fontFamily = "custom") } },
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        EInkMiniButton(
+                            text = stringResource(R.string.font_import),
+                            onClick = { fontLauncher.launch(arrayOf("*/*")) },
+                        )
+                        if (settings.customFontPath.isNotBlank()) {
+                            Spacer(Modifier.width(6.dp))
+                            EInkMiniButton(
+                                text = stringResource(R.string.font_remove),
+                                onClick = {
+                                    Store.clearCustomFont()
+                                    message = ""
+                                },
+                            )
                         }
                     }
                     Spacer(Modifier.height(10.dp))
@@ -312,7 +324,7 @@ fun SettingsScreen(activity: MainActivity, onBack: () -> Unit) {
 
             item { EInkSectionHeader(stringResource(R.string.data_settings), "03") }
             item {
-                Row(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
+                Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
                     EInkButton(
                         text = stringResource(R.string.backup_export),
                         onClick = { exportLauncher.launch("starreader-backup.json") },
@@ -344,10 +356,10 @@ fun SettingsScreen(activity: MainActivity, onBack: () -> Unit) {
             }
             item {
                 Text(
-                    text = "Star Reader 2.0.0 · " + stringResource(R.string.license),
+                    text = "Star Reader ${BuildConfig.VERSION_NAME} · " + stringResource(R.string.license),
                     color = c.muted,
                     fontSize = 11.sp,
-                    modifier = Modifier.padding(14.dp),
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
                 )
             }
         }
@@ -451,7 +463,7 @@ fun SourcesScreen(onBack: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 20.dp, vertical = 10.dp),
         ) {
             EInkMiniButton(
                 text = stringResource(R.string.import_file),
@@ -482,7 +494,7 @@ fun SourcesScreen(onBack: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 20.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             EInkStat(
@@ -507,7 +519,7 @@ fun SourcesScreen(onBack: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp, vertical = 2.dp),
+                    .padding(horizontal = 20.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 EInkChip(
@@ -555,7 +567,7 @@ fun SourcesScreen(onBack: () -> Unit) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 2.dp),
+                    .padding(horizontal = 20.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 EInkMiniButton(stringResource(R.string.enable_all), onClick = {
@@ -574,14 +586,14 @@ fun SourcesScreen(onBack: () -> Unit) {
             value = query,
             onValueChange = { query = it },
             label = stringResource(R.string.search_sources),
-            modifier = Modifier.padding(horizontal = 12.dp),
+            modifier = Modifier.padding(horizontal = 20.dp),
         )
         if (groups.isNotEmpty()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 EInkChip(
@@ -604,7 +616,7 @@ fun SourcesScreen(onBack: () -> Unit) {
                 text = message,
                 color = c.fg,
                 fontSize = 12.sp,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
             )
         }
         EInkDivider()
@@ -962,7 +974,7 @@ fun ReplaceRulesScreen(onBack: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 20.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
@@ -1126,7 +1138,7 @@ fun RecordScreen(onBack: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 12.dp),
+                .padding(horizontal = 20.dp, vertical = 12.dp),
         ) {
             EInkStat(
                 label = stringResource(R.string.record_today),
@@ -1153,7 +1165,7 @@ fun RecordScreen(onBack: () -> Unit) {
             )
         }
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp),
+            modifier = Modifier.padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             EInkChip(stringResource(R.string.record_timeline), mode == "timeline") { mode = "timeline" }
@@ -1176,7 +1188,7 @@ fun RecordScreen(onBack: () -> Unit) {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(c.faint)
-                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                                .padding(horizontal = 20.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
@@ -1222,7 +1234,7 @@ fun RecordScreen(onBack: () -> Unit) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                            .padding(horizontal = 20.dp, vertical = 10.dp),
                     ) {
                         Text(
                             text = key,
@@ -1318,7 +1330,7 @@ fun AboutScreen(onBack: () -> Unit) {
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "${stringResource(R.string.version)} 2.0.0",
+                        text = "${stringResource(R.string.version)} ${BuildConfig.VERSION_NAME}",
                         color = c.muted,
                         fontSize = 12.sp,
                     )

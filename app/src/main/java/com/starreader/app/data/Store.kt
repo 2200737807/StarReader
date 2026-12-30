@@ -170,6 +170,44 @@ object Store {
         commit()
     }
 
+    /** 将用户选择的字体文件复制到应用私有目录，并切换为自定义字体。 */
+    fun importCustomFont(context: Context, uri: android.net.Uri, displayName: String): Boolean {
+        val dir = File(context.filesDir, "fonts").apply { mkdirs() }
+        val rawName = displayName.substringAfterLast('/').substringAfterLast(':')
+        val ext = rawName.substringAfterLast('.', "ttf").lowercase()
+            .takeIf { it == "ttf" || it == "otf" || it == "ttc" } ?: "ttf"
+        val target = File(dir, "custom_font.$ext")
+        val copied = runCatching {
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                target.outputStream().use { output -> input.copyTo(output) }
+            } ?: return false
+            target.length() > 0
+        }.getOrDefault(false)
+        if (!copied) {
+            target.delete()
+            return false
+        }
+        dir.listFiles()?.forEach { if (it != target) it.delete() }
+        state.settings = state.settings.copy(
+            customFontPath = target.absolutePath,
+            customFontName = rawName.substringBeforeLast('.').ifBlank { "Custom" },
+            fontFamily = "custom",
+        )
+        commit()
+        return true
+    }
+
+    fun clearCustomFont() {
+        val dir = File(appContext.filesDir, "fonts")
+        runCatching { dir.listFiles()?.forEach { it.delete() } }
+        state.settings = state.settings.copy(
+            customFontPath = "",
+            customFontName = "",
+            fontFamily = "serif",
+        )
+        commit()
+    }
+
     fun clearAll() {
         val dir = File(appContext.filesDir, "books")
         if (dir.exists()) dir.deleteRecursively()

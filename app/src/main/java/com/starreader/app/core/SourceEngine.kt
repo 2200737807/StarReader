@@ -47,18 +47,32 @@ private val client = OkHttpClient.Builder()
 
 private val parser = Json { ignoreUnknownKeys = true }
 
+private const val DEFAULT_UA =
+    "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36"
+
 object SourceEngine {
 
     suspend fun fetch(url: String): String = fetch(RequestSpec(url))
 
-    private suspend fun fetch(spec: RequestSpec): String = withContext(Dispatchers.IO) {
-        val builder = Request.Builder()
-            .url(spec.url)
-            .header(
-                "User-Agent",
-                "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36",
-            )
-            .header("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8")
+    private suspend fun fetch(
+        spec: RequestSpec,
+        headers: Map<String, String> = emptyMap(),
+        referer: String = "",
+    ): String = withContext(Dispatchers.IO) {
+        val builder = Request.Builder().url(spec.url)
+        var hasUa = false
+        var hasReferer = false
+        for ((key, value) in headers) {
+            if (key.isBlank() || value.contains("@js", ignoreCase = true)) continue
+            if (key.equals("User-Agent", ignoreCase = true)) hasUa = true
+            if (key.equals("Referer", ignoreCase = true)) hasReferer = true
+            runCatching { builder.header(key, value) }
+        }
+        if (!hasUa) builder.header("User-Agent", DEFAULT_UA)
+        if (!hasReferer && referer.isNotBlank()) {
+            runCatching { builder.header("Referer", referer) }
+        }
+        builder.header("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8")
         if (spec.method == "POST") {
             val contentType = "application/x-www-form-urlencoded; charset=${spec.charset.ifBlank { "utf-8" }}".toMediaType()
             builder.post(spec.body.toRequestBody(contentType))
@@ -135,7 +149,7 @@ object SourceEngine {
                     val name = ((obj["title"] ?: obj["name"]) as? JsonPrimitive)?.content?.trim().orEmpty()
                     val link = ((obj["url"] ?: obj["link"]) as? JsonPrimitive)?.content?.trim().orEmpty()
                     if (link.isNotBlank()) {
-                        result.add(ExploreCategory(name.ifBlank { "分类" }, resolve(source.url, link)))
+                        result.add(ExploreCategory(name.ifBlank { "分类" }, resolveWithOptions(source.url, link)))
                     }
                 }
                 if (result.isNotEmpty()) return result.distinctBy { it.name to it.url }
@@ -154,7 +168,7 @@ object SourceEngine {
                         if (inner > 0) {
                             val n = chunk.substring(0, inner).trim()
                             val link = chunk.substring(inner + 2).trim()
-                            if (link.isNotBlank()) result.add(ExploreCategory(n, resolve(source.url, link)))
+                            if (link.isNotBlank()) result.add(ExploreCategory(n, resolveWithOptions(source.url, link)))
                         }
                     }
                 } else {
@@ -162,7 +176,7 @@ object SourceEngine {
                         result.add(
                             ExploreCategory(
                                 if (index == 0) name else "$name·${index + 1}",
-                                resolve(source.url, link),
+                                resolveWithOptions(source.url, link),
                             ),
                         )
                     }
@@ -180,29 +194,103 @@ object SourceEngine {
             if (template.isBlank()) return@withContext emptyList()
             val spec = splitSpec(template)
             val encoded = runCatching { URLEncoder.encode(keyword, "UTF-8") }.getOrDefault(keyword)
-            fun fill(value: String): String = value
-                .replace("{{key}}", encoded)
-                .replace("{{keyword}}", encoded)
-                .replace("{{searchKey}}", encoded)
-                .replace("{{page}}", "1")
+            fun fill(value: String): String = fillTemplate(value, page = 1, key = encoded)
             val url = fill(spec.url)
             val body = fill(spec.body)
-            val html = fetch(RequestSpec(url, spec.method, body, spec.charset))
+            val html = fetch(RequestSpec(url, spec.method, body, spec.charset), source.headers, source.url)
             parseList(html, url, source, explore = false)
         }
 
     suspend fun explore(source: BookSource, category: ExploreCategory, page: Int = 1): List<SearchResult> =
         withContext(Dispatchers.IO) {
-            val url = category.url
-                .replace("{{page}}", page.toString())
-                .replace("{{key}}", "")
-                .replace("{{keyword}}", "")
-            val html = fetch(url)
+            fun fill(value: String): String = fillTemplate(value, page = page, key = "")
+            val spec = splitSpec(fill(category.url))
+            val url = fill(spec.url)
+            val body = fill(spec.body)
+            val html = runCatching {
+                fetch(RequestSpec(url, spec.method, body, spec.charset), source.headers, source.url)
+            }.getOrElse { e ->
+                val reason = e.message ?: "HTTP error"
+                throw IllegalStateException("$reason · $url")
+            }
             parseList(html, url, source, explore = true)
         }
 
+    /** 替换 Legado 模板变量：{{page}}、{{page -1}}、{{page*20}}、{{key}} 等，支持简单四则运算。 */
+    internal fun fillTemplate(template: String, page: Int, key: String): String =
+        Regex("\\{\\{\\s*(.+?)\\s*\\}\\}").replace(template) { match ->
+            val expr = match.groupValues[1].trim()
+            evalTemplateExpr(expr, page, key)
+        }
+
+    private fun evalTemplateExpr(expr: String, page: Int, key: String): String {
+        val lower = expr.lowercase()
+        if (lower == "key" || lower == "keyword" || lower == "searchkey") return key
+        if (lower.contains("key")) return key
+        val numeric = runCatching {
+            val value = Arith(expr.replace("page", page.toString(), ignoreCase = true)).parse()
+            if (value == value.toLong().toDouble()) value.toLong().toString() else value.toString()
+        }.getOrNull()
+        return numeric ?: expr
+    }
+
+    /** 极简算术求值器，支持 + - * / % 与括号。 */
+    private class Arith(private val source: String) {
+        private var pos = 0
+        fun parse(): Double {
+            val value = expression()
+            skipSpace()
+            return value
+        }
+        private fun skipSpace() { while (pos < source.length && source[pos].isWhitespace()) pos++ }
+        private fun expression(): Double {
+            var value = term()
+            while (true) {
+                skipSpace()
+                if (pos >= source.length) break
+                when (source[pos]) {
+                    '+' -> { pos++; value += term() }
+                    '-' -> { pos++; value -= term() }
+                    else -> break
+                }
+            }
+            return value
+        }
+        private fun term(): Double {
+            var value = factor()
+            while (true) {
+                skipSpace()
+                if (pos >= source.length) break
+                when (source[pos]) {
+                    '*' -> { pos++; value *= factor() }
+                    '/' -> { pos++; value /= factor() }
+                    '%' -> { pos++; value %= factor() }
+                    else -> break
+                }
+            }
+            return value
+        }
+        private fun factor(): Double {
+            skipSpace()
+            if (pos >= source.length) return 0.0
+            val ch = source[pos]
+            if (ch == '+') { pos++; return factor() }
+            if (ch == '-') { pos++; return -factor() }
+            if (ch == '(') {
+                pos++
+                val value = expression()
+                skipSpace()
+                if (pos < source.length && source[pos] == ')') pos++
+                return value
+            }
+            val start = pos
+            while (pos < source.length && (source[pos].isDigit() || source[pos] == '.')) pos++
+            return source.substring(start, pos).toDoubleOrNull() ?: 0.0
+        }
+    }
+
     suspend fun test(source: BookSource): String = withContext(Dispatchers.IO) {
-        val html = fetch(source.url)
+        val html = fetch(RequestSpec(source.url), source.headers, source.url)
         val doc = Jsoup.parse(html, source.url)
         val title = doc.title().trim().take(48)
         if (title.isBlank()) "HTTP 200" else "HTTP 200 · $title"
@@ -211,7 +299,7 @@ object SourceEngine {
     suspend fun chapters(source: BookSource, bookUrl: String): List<Chapter> =
         withContext(Dispatchers.IO) {
             if (source.chapterListSelector.isBlank()) return@withContext emptyList()
-            val doc = Jsoup.parse(fetch(bookUrl), bookUrl)
+            val doc = Jsoup.parse(fetch(RequestSpec(bookUrl), source.headers, source.url), bookUrl)
             val rows = selectElements(doc, source.chapterListSelector)
             rows.mapIndexedNotNull { index, row ->
                 val title = selectText(row, source.chapterNameSelector)
@@ -224,7 +312,7 @@ object SourceEngine {
 
     suspend fun chapterContent(source: BookSource, chapterUrl: String): String =
         withContext(Dispatchers.IO) {
-            val doc = Jsoup.parse(fetch(chapterUrl), chapterUrl)
+            val doc = Jsoup.parse(fetch(RequestSpec(chapterUrl), source.headers, source.url), chapterUrl)
             val selector = source.contentSelector.ifBlank { "body" }
             val raw = selectText(doc.body(), selector)
             TextCleaner.clean(raw, Store.state.rules)
@@ -299,7 +387,27 @@ object SourceEngine {
             chapterNameSelector = nested("ruleToc", "chapterName").ifBlank { str("chapterNameSelector") },
             chapterUrlSelector = nested("ruleToc", "chapterUrl").ifBlank { str("chapterUrlSelector") },
             contentSelector = nested("ruleContent", "content").ifBlank { str("contentSelector") },
+            headers = parseHeaders(obj["header"]),
         )
+    }
+
+    private fun parseHeaders(element: JsonElement?): Map<String, String> {
+        if (element == null) return emptyMap()
+        val obj: JsonObject = when (element) {
+            is JsonObject -> element
+            is JsonPrimitive -> {
+                val content = element.content.trim()
+                if (!content.startsWith("{")) return emptyMap()
+                runCatching { parser.parseToJsonElement(content) as? JsonObject }.getOrNull() ?: return emptyMap()
+            }
+            else -> return emptyMap()
+        }
+        val map = linkedMapOf<String, String>()
+        for ((key, value) in obj) {
+            val text = (value as? JsonPrimitive)?.content ?: continue
+            if (key.isNotBlank() && text.isNotBlank()) map[key.trim()] = text
+        }
+        return map
     }
 
     private fun splitSpec(raw: String): RequestSpec {
@@ -440,5 +548,17 @@ object SourceEngine {
         val trimmed = link.trim()
         if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return trimmed
         return runCatching { URL(URL(base), trimmed).toString() }.getOrDefault(trimmed)
+    }
+
+    /** 解析带 Legado 选项后缀的地址：/path,{"method":"POST"} → 绝对地址 + 选项保留。 */
+    private fun resolveWithOptions(base: String, link: String): String {
+        val trimmed = link.trim()
+        val idx = trimmed.lastIndexOf(",{")
+        if (idx > 0 && trimmed.endsWith("}")) {
+            val urlPart = trimmed.substring(0, idx).trim()
+            val options = trimmed.substring(idx)
+            return resolve(base, urlPart) + options
+        }
+        return resolve(base, trimmed)
     }
 }

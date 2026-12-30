@@ -175,4 +175,10 @@
     <string name="confirm_batch_delete">确认删除选中的 %1$d 个书源？</string>
     <string name="batch_delete">批量删除</string>
     <string name="batch_deleted">已删除 %1$d 个书源</string>
+
+    <string name="font_import">导入字体</string>
+    <string name="font_remove">移除字体</string>
+    <string name="font_custom">自定义</string>
+    <string name="font_import_ok">字体已导入</string>
+    <string name="font_import_failed">字体导入失败</string>
 </resources>

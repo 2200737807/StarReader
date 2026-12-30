@@ -175,4 +175,10 @@
     <string name="confirm_batch_delete">Delete %1$d selected sources?</string>
     <string name="batch_delete">Delete selected</string>
     <string name="batch_deleted">Deleted %1$d sources</string>
+
+    <string name="font_import">Import font</string>
+    <string name="font_remove">Remove font</string>
+    <string name="font_custom">Custom</string>
+    <string name="font_import_ok">Font imported</string>
+    <string name="font_import_failed">Font import failed</string>
 </resources>

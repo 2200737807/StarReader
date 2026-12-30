@@ -159,7 +159,6 @@ fun DiscoverScreen(
 
     Column(Modifier.fillMaxSize().background(c.bg)) {
         EInkMainHeader(
-            eyebrow = "STAR READER · 02",
             title = stringResource(R.string.discover),
             subtitle = stringResource(R.string.source_summary, enabledSources.size, allSources.size),
             actions = {
@@ -170,8 +169,8 @@ fun DiscoverScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.Bottom,
         ) {
             EInkField(
                 value = keyword,
@@ -179,7 +178,7 @@ fun DiscoverScreen(
                 label = stringResource(R.string.discover_search_hint),
                 modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(12.dp))
             EInkButton(
                 text = stringResource(R.string.search),
                 onClick = { scope.launch { loadSearch(keyword.trim()) } },
@@ -200,7 +199,7 @@ fun DiscoverScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp, vertical = 2.dp),
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 EInkChip(
@@ -215,7 +214,7 @@ fun DiscoverScreen(
                     },
                 )
                 enabledSources.forEach { source ->
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(8.dp))
                     EInkChip(
                         text = source.name,
                         selected = selectedSourceUrl == source.url,
@@ -237,14 +236,14 @@ fun DiscoverScreen(
                     )
                 }
             }
+
             if (selectedSource != null) {
-                Spacer(Modifier.height(6.dp))
                 if (categories.isNotEmpty()) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = 12.dp),
+                            .padding(horizontal = 20.dp, vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         categories.forEach { category ->
@@ -257,121 +256,123 @@ fun DiscoverScreen(
                                     scope.launch { loadExplore(selectedSource, category, 1, append = false) }
                                 },
                             )
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(Modifier.width(8.dp))
                         }
                     }
                 } else {
-                    EInkLabel(noCategories)
+                    Text(
+                        text = noCategories,
+                        color = c.muted,
+                        style = EInkType.caption,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+                    )
                 }
             }
-        }
 
-        Spacer(Modifier.height(8.dp))
-        EInkDivider()
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = if (busy) loadingText else "${stringResource(R.string.discover)} · ${results.size}",
-                color = c.muted,
-                style = EInkType.eyebrow,
-                modifier = Modifier.weight(1f),
-            )
-            if (busy) {
-                Text(text = "···", color = c.muted, fontSize = 12.sp)
-            }
-        }
-        if (message.isNotBlank()) {
-            Text(
-                text = message,
-                color = c.muted,
-                fontSize = 13.sp,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
-            )
-        }
-
-        LazyColumn(Modifier.weight(1f)) {
-            items(results, key = { it.url }) { item ->
-                SearchResultRow(
-                    item = item,
-                    onClick = {
-                        scope.launch {
-                            message = ""
-                            runCatching {
-                                val source = Store.state.sources.firstOrNull { it.url == item.sourceUrl }
-                                    ?: enabledSources.firstOrNull { it.name == item.sourceName }
-                                    ?: throw IllegalStateException("$sourceLabel: ${item.sourceName}")
-                                val chapters = SourceEngine.chapters(source, item.url)
-                                if (chapters.isEmpty()) throw IllegalStateException(loadError)
-                                val existing = Store.state.books.firstOrNull {
-                                    it.sourceUrl == source.url && it.title == item.title
-                                }
-                                if (existing != null) {
-                                    val updated = existing.copy(chapters = chapters, coverUrl = item.coverUrl)
-                                    val index = Store.state.books.indexOfFirst { it.id == existing.id }
-                                    if (index >= 0) Store.state.books[index] = updated
-                                    Store.updateBook(updated)
-                                    onOpenOnlineBook(updated)
-                                } else {
-                                    val book = Book(
-                                        id = UUID.randomUUID().toString(),
-                                        title = item.title,
-                                        author = item.author,
-                                        sourceName = source.name,
-                                        sourceUrl = source.url,
-                                        coverUrl = item.coverUrl,
-                                        type = BookType.ONLINE,
-                                        chapters = chapters,
-                                        addedAt = System.currentTimeMillis(),
-                                    )
-                                    Store.addBook(book)
-                                    onOpenOnlineBook(book)
-                                }
-                            }.onFailure {
-                                message = it.message ?: loadError
-                            }
-                        }
-                    },
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = if (busy) loadingText else "${stringResource(R.string.discover)} · ${results.size}",
+                    color = c.muted,
+                    style = EInkType.section,
+                    modifier = Modifier.weight(1f),
                 )
             }
-            val moreSource = selectedSource
-            val moreCategory = selectedCategory
-            if (exploreMode && results.isNotEmpty() && moreSource != null && moreCategory != null) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 14.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (moreAvailable) {
-                            EInkButton(
-                                text = if (busy) loadingText else stringResource(R.string.load_more),
-                                onClick = {
-                                    if (!busy) {
-                                        scope.launch {
-                                            loadExplore(moreSource, moreCategory, pageNo + 1, append = true)
-                                        }
+            EInkHairline()
+
+            if (message.isNotBlank()) {
+                Text(
+                    text = message,
+                    color = c.muted,
+                    fontSize = 12.sp,
+                    lineHeight = 18.sp,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+                )
+            }
+
+            LazyColumn(Modifier.weight(1f)) {
+                items(results, key = { it.url }) { item ->
+                    SearchResultRow(
+                        item = item,
+                        onClick = {
+                            scope.launch {
+                                message = ""
+                                runCatching {
+                                    val source = Store.state.sources.firstOrNull { it.url == item.sourceUrl }
+                                        ?: enabledSources.firstOrNull { it.name == item.sourceName }
+                                        ?: throw IllegalStateException("$sourceLabel: ${item.sourceName}")
+                                    val chapters = SourceEngine.chapters(source, item.url)
+                                    if (chapters.isEmpty()) throw IllegalStateException(loadError)
+                                    val existing = Store.state.books.firstOrNull {
+                                        it.sourceUrl == source.url && it.title == item.title
                                     }
-                                },
-                            )
-                        } else {
-                            Text(text = noMore, color = c.muted, fontSize = 12.sp)
+                                    if (existing != null) {
+                                        val updated = existing.copy(chapters = chapters, coverUrl = item.coverUrl)
+                                        val index = Store.state.books.indexOfFirst { it.id == existing.id }
+                                        if (index >= 0) Store.state.books[index] = updated
+                                        Store.updateBook(updated)
+                                        onOpenOnlineBook(updated)
+                                    } else {
+                                        val book = Book(
+                                            id = UUID.randomUUID().toString(),
+                                            title = item.title,
+                                            author = item.author,
+                                            sourceName = source.name,
+                                            sourceUrl = source.url,
+                                            coverUrl = item.coverUrl,
+                                            type = BookType.ONLINE,
+                                            chapters = chapters,
+                                            addedAt = System.currentTimeMillis(),
+                                        )
+                                        Store.addBook(book)
+                                        onOpenOnlineBook(book)
+                                    }
+                                }.onFailure {
+                                    message = it.message ?: loadError
+                                }
+                            }
+                        },
+                    )
+                }
+                val moreSource = selectedSource
+                val moreCategory = selectedCategory
+                if (exploreMode && results.isNotEmpty() && moreSource != null && moreCategory != null) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 18.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (moreAvailable) {
+                                EInkMiniButton(
+                                    text = if (busy) loadingText else stringResource(R.string.load_more),
+                                    onClick = {
+                                        if (!busy) {
+                                            scope.launch {
+                                                loadExplore(moreSource, moreCategory, pageNo + 1, append = true)
+                                            }
+                                        }
+                                    },
+                                )
+                            } else {
+                                Text(text = noMore, color = c.muted, fontSize = 12.sp)
+                            }
                         }
                     }
                 }
-            }
-            if (!busy && results.isEmpty() && message.isBlank() && enabledSources.isNotEmpty()) {
-                item {
-                    EInkEmpty(
-                        icon = EInkIconType.DISCOVER,
-                        title = emptyResult,
-                        hint = noResultHint,
-                    )
+                if (!busy && results.isEmpty() && message.isBlank() && enabledSources.isNotEmpty()) {
+                    item {
+                        EInkEmpty(
+                            icon = EInkIconType.DISCOVER,
+                            title = emptyResult,
+                            hint = noResultHint,
+                        )
+                    }
                 }
             }
         }
@@ -388,7 +389,7 @@ private fun SearchResultRow(
         modifier = Modifier
             .fillMaxWidth()
             .eInkClickable(onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(start = 20.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (item.coverUrl.isNotBlank()) {
@@ -397,9 +398,9 @@ private fun SearchResultRow(
                 contentDescription = item.title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .width(42.dp)
-                    .height(56.dp)
-                    .border(1.dp, c.line),
+                    .width(40.dp)
+                    .height(54.dp)
+                    .border(1.dp, c.hairline),
             )
         } else {
             EInkCover(
@@ -407,17 +408,17 @@ private fun SearchResultRow(
                 author = item.author,
                 source = item.sourceName,
                 index = 0,
-                modifier = Modifier.width(42.dp).height(56.dp),
+                modifier = Modifier.width(40.dp).height(54.dp),
                 compact = true,
             )
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 text = item.title,
                 color = c.fg,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -431,7 +432,7 @@ private fun SearchResultRow(
             )
         }
         Spacer(Modifier.width(8.dp))
-        EInkIcon(EInkIconType.CHEVRON_RIGHT, iconSize = 16.dp, color = c.muted)
+        EInkIcon(EInkIconType.CHEVRON_RIGHT, iconSize = 14.dp, color = c.muted, strokeWidth = 1.2.dp)
     }
     EInkHairline()
 }

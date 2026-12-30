@@ -52,6 +52,7 @@ data class BookSource(
     val chapterNameSelector: String = "",
     val chapterUrlSelector: String = "a[href]",
     val contentSelector: String = "",
+    val headers: Map<String, String> = emptyMap(),
 )
 
 @Serializable
@@ -92,6 +93,8 @@ data class AppSettings(
     val lineSpacing: Int = 8,
     val paragraphSpacing: Int = 10,
     val fontFamily: String = "serif",
+    val customFontPath: String = "",
+    val customFontName: String = "",
     val autoTurnSeconds: Int = 0,
     val volumeKeyTurn: Boolean = true,
     val keepScreenOn: Boolean = true,

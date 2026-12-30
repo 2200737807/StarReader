@@ -80,13 +80,12 @@ fun BookshelfScreen(
         val layout = settings.shelfLayout
         val columns = when (layout) {
             "compact" -> if (wide) 5 else 3
-            "grid" -> if (wide) 3 else 2
+            "grid" -> if (wide) 4 else 2
             else -> 1
         }
 
         Column(Modifier.fillMaxSize()) {
             EInkMainHeader(
-                eyebrow = "STAR READER · 01",
                 title = stringResource(R.string.bookshelf),
                 subtitle = stringResource(R.string.book_count, allCount, readCount),
                 actions = {
@@ -100,13 +99,13 @@ fun BookshelfScreen(
                 value = query,
                 onValueChange = { query = it },
                 label = stringResource(R.string.search),
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
             )
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 2.dp),
+                    .padding(start = 20.dp, end = 12.dp, top = 4.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
@@ -124,30 +123,27 @@ fun BookshelfScreen(
                             selected = settings.group == key,
                             onClick = { Store.updateSettings { it.copy(group = key) } },
                         )
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(8.dp))
                     }
                 }
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(4.dp))
                 EInkIconButton(
                     icon = EInkIconType.SORT,
                     onClick = { sortOpen = true },
                     size = 34.dp,
                 )
-                Spacer(Modifier.width(4.dp))
                 EInkIconButton(
                     icon = EInkIconType.LIST,
                     onClick = { Store.updateSettings { it.copy(shelfLayout = "list") } },
                     selected = layout == "list",
                     size = 34.dp,
                 )
-                Spacer(Modifier.width(4.dp))
                 EInkIconButton(
                     icon = EInkIconType.GRID,
                     onClick = { Store.updateSettings { it.copy(shelfLayout = "grid") } },
                     selected = layout == "grid",
                     size = 34.dp,
                 )
-                Spacer(Modifier.width(4.dp))
                 EInkIconButton(
                     icon = EInkIconType.TEXT,
                     onClick = { Store.updateSettings { it.copy(shelfLayout = "compact") } },
@@ -155,8 +151,8 @@ fun BookshelfScreen(
                     size = 34.dp,
                 )
             }
-            Spacer(Modifier.height(8.dp))
-            EInkDivider()
+            Spacer(Modifier.height(4.dp))
+            EInkHairline()
 
             if (visible.isEmpty()) {
                 if (allCount == 0) {
@@ -256,7 +252,7 @@ private fun BookListRow(
         modifier = Modifier
             .fillMaxWidth()
             .eInkClickable(onOpen)
-            .padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+            .padding(start = 20.dp, end = 10.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         EInkCover(
@@ -264,17 +260,17 @@ private fun BookListRow(
             author = book.author,
             source = book.sourceName,
             index = index,
-            modifier = Modifier.width(46.dp).height(62.dp),
+            modifier = Modifier.width(44.dp).height(60.dp),
             compact = true,
         )
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = book.title,
                     color = c.fg,
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -288,7 +284,7 @@ private fun BookListRow(
                     EInkTag(stringResource(R.string.note), active = false)
                 }
             }
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(3.dp))
             Text(
                 text = listOf(book.author, book.sourceName).filter { it.isNotBlank() }.joinToString(" · "),
                 color = c.muted,
@@ -296,15 +292,15 @@ private fun BookListRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             EInkProgress(progress)
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(5.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = "$percent%",
                     color = c.fg,
                     fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.Medium,
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
@@ -332,7 +328,7 @@ private fun BookGridCell(
     val progress = progressOf(book)
     Column(
         modifier = Modifier
-            .padding(6.dp)
+            .padding(horizontal = 8.dp, vertical = 10.dp)
             .eInkClickable(onOpen),
     ) {
         Box {
@@ -348,17 +344,17 @@ private fun BookGridCell(
                 EInkTag(
                     text = stringResource(R.string.group_read),
                     active = true,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
+                    modifier = Modifier.align(Alignment.TopEnd).padding(5.dp),
                 )
             }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = book.title,
                 color = c.fg,
                 fontSize = if (compact) 12.sp else 13.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
@@ -373,9 +369,9 @@ private fun BookGridCell(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(5.dp))
+            Spacer(Modifier.height(6.dp))
         } else {
-            Spacer(Modifier.height(3.dp))
+            Spacer(Modifier.height(4.dp))
         }
         EInkProgress(progress)
     }

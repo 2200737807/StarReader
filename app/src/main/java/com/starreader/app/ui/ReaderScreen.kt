@@ -1,7 +1,11 @@
 package com.starreader.app.ui
 
+import android.graphics.Typeface
 import android.view.KeyEvent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -14,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -27,6 +32,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -45,6 +51,7 @@ import com.starreader.app.model.BookType
 import com.starreader.app.model.ReadEvent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.io.File
 
 private fun paginate(content: String, charsPerLine: Int, linesPerPage: Int): List<List<String>> {
     val paras = content.split(Regex("\\n+")).map { it.trim() }.filter { it.isNotEmpty() }
@@ -116,6 +123,13 @@ fun ReaderScreen(
     val loadError = stringResource(R.string.error_load)
     val loadingText = stringResource(R.string.loading)
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val fontLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val name = uri.lastPathSegment?.substringAfterLast('/') ?: "font.ttf"
+            Store.importCustomFont(context, uri, name)
+        }
+    }
 
     suspend fun loadChapter() {
         loading = true
@@ -154,7 +168,15 @@ fun ReaderScreen(
         val fontSize = settings.fontSize
         val lineSpacing = settings.lineSpacing
         val paragraphSpacing = settings.paragraphSpacing
-        val family = if (settings.fontFamily == "sans") FontFamily.SansSerif else FontFamily.Serif
+        val family = remember(settings.fontFamily, settings.customFontPath) {
+            when {
+                settings.fontFamily == "custom" && settings.customFontPath.isNotBlank() ->
+                    runCatching { FontFamily(Typeface.createFromFile(File(settings.customFontPath))) }
+                        .getOrNull() ?: FontFamily.Serif
+                settings.fontFamily == "sans" -> FontFamily.SansSerif
+                else -> FontFamily.Serif
+            }
+        }
         val approxLines = ((maxHeight.value - 80f) / (fontSize * 1.5f + lineSpacing)).toInt().coerceAtLeast(4)
         val charsPerLine = ((maxWidth.value - 56f) / (fontSize * 0.62f)).toInt().coerceAtLeast(10)
         val pages = remember(content, charsPerLine, approxLines) {
@@ -491,7 +513,10 @@ fun ReaderScreen(
                     Spacer(Modifier.height(6.dp))
                     Text(stringResource(R.string.font_family), color = c.muted, style = EInkType.caption)
                     Spacer(Modifier.height(6.dp))
-                    Row {
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         EInkChip(
                             text = stringResource(R.string.font_sans),
                             selected = settings.fontFamily == "sans",
@@ -502,6 +527,19 @@ fun ReaderScreen(
                             text = stringResource(R.string.font_serif),
                             selected = settings.fontFamily == "serif",
                             onClick = { Store.updateSettings { it.copy(fontFamily = "serif") } },
+                        )
+                        if (settings.customFontPath.isNotBlank()) {
+                            Spacer(Modifier.width(6.dp))
+                            EInkChip(
+                                text = settings.customFontName.ifBlank { stringResource(R.string.font_custom) },
+                                selected = settings.fontFamily == "custom",
+                                onClick = { Store.updateSettings { it.copy(fontFamily = "custom") } },
+                            )
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        EInkMiniButton(
+                            text = stringResource(R.string.font_import),
+                            onClick = { fontLauncher.launch(arrayOf("*/*")) },
                         )
                     }
                     Spacer(Modifier.height(12.dp))

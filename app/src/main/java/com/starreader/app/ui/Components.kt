@@ -1,5 +1,6 @@
 package com.starreader.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,15 +18,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -34,6 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/** 无涟漪点击：墨水屏不做任何动画与高亮反馈。 */
 @Composable
 fun Modifier.eInkClickable(onClick: () -> Unit): Modifier = this.clickable(
     interactionSource = remember { MutableInteractionSource() },
@@ -42,7 +47,7 @@ fun Modifier.eInkClickable(onClick: () -> Unit): Modifier = this.clickable(
 )
 
 @Composable
-fun EInkDivider(thickness: Dp = 1.dp, color: Color = LocalEInkColors.current.line) {
+fun EInkDivider(thickness: Dp = 1.dp, color: Color = LocalEInkColors.current.hairline) {
     Box(
         Modifier
             .fillMaxWidth()
@@ -67,32 +72,27 @@ fun EInkTopBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(58.dp)
-            .padding(horizontal = 8.dp),
+            .height(56.dp)
+            .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
-            EInkIconButton(EInkIconType.BACK, onClick = onBack)
-            Spacer(Modifier.width(2.dp))
+            EInkIconButton(EInkIconType.BACK, onClick = onBack, size = 40.dp)
         } else {
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(10.dp))
         }
-        Column(modifier = Modifier.weight(1f)) {
-            if (!eyebrow.isNullOrBlank()) {
-                Text(eyebrow, color = c.muted, style = EInkType.eyebrow, maxLines = 1)
-                Spacer(Modifier.height(2.dp))
-            }
-            Text(
-                title,
-                color = c.fg,
-                style = EInkType.title,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        Text(
+            text = title,
+            color = c.fg,
+            style = EInkType.title,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
         Row(verticalAlignment = Alignment.CenterVertically, content = actions)
+        Spacer(Modifier.width(6.dp))
     }
-    EInkDivider()
+    EInkHairline()
 }
 
 @Composable
@@ -114,9 +114,10 @@ fun EInkScreen(
     }
 }
 
+/** 主页面头部：一行标题 + 右侧操作，下方可选副标题，底部细分隔线。 */
 @Composable
 fun EInkMainHeader(
-    eyebrow: String,
+    eyebrow: String = "",
     title: String,
     subtitle: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
@@ -125,28 +126,19 @@ fun EInkMainHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 12.dp, top = 16.dp, bottom = 12.dp),
+            .padding(start = 20.dp, end = 14.dp, top = 18.dp, bottom = 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            EInkIcon(EInkIconType.STAR, iconSize = 11.dp, color = c.fg)
-            Spacer(Modifier.width(6.dp))
             Text(
-                text = eyebrow,
-                color = c.muted,
-                style = EInkType.eyebrow,
+                text = title,
+                color = c.fg,
+                style = EInkType.display,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
             Row(verticalAlignment = Alignment.CenterVertically, content = actions)
         }
-        Spacer(Modifier.height(10.dp))
-        Text(
-            text = title,
-            color = c.fg,
-            style = EInkType.display,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
         if (!subtitle.isNullOrBlank()) {
             Spacer(Modifier.height(4.dp))
             Text(
@@ -158,7 +150,7 @@ fun EInkMainHeader(
             )
         }
     }
-    EInkDivider()
+    EInkHairline()
 }
 
 @Composable
@@ -171,16 +163,12 @@ fun EInkSectionHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 14.dp, end = 12.dp, top = 16.dp, bottom = 8.dp),
+            .padding(start = 20.dp, end = 14.dp, top = 22.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (index != null) {
-            Text(index, color = c.muted, style = EInkType.eyebrow)
-            Spacer(Modifier.width(8.dp))
-        }
         Text(
-            text = title,
-            color = c.fg,
+            text = title.uppercase(),
+            color = c.muted,
             style = EInkType.section,
             maxLines = 1,
             modifier = Modifier.weight(1f),
@@ -199,17 +187,17 @@ fun EInkButton(
     val c = LocalEInkColors.current
     Box(
         modifier = modifier
-            .border(1.dp, c.line, RoundedCornerShape(0.dp))
-            .background(if (filled) c.fg else c.bg)
+            .background(if (filled) c.fg else c.bg, RoundedCornerShape(4.dp))
+            .border(1.dp, if (filled) c.fg else c.hairline, RoundedCornerShape(4.dp))
             .eInkClickable(onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 11.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
             color = if (filled) c.bg else c.fg,
             fontSize = 13.sp,
-            fontWeight = if (filled) FontWeight.Bold else FontWeight.Medium,
+            fontWeight = FontWeight.Medium,
             maxLines = 1,
         )
     }
@@ -222,22 +210,22 @@ fun EInkIconButton(
     modifier: Modifier = Modifier,
     selected: Boolean = false,
     filled: Boolean = false,
-    size: Dp = 38.dp,
+    size: Dp = 40.dp,
 ) {
     val c = LocalEInkColors.current
     val active = selected || filled
     Box(
         modifier = modifier
             .size(size)
-            .background(if (active) c.fg else c.bg)
-            .then(if (selected) Modifier.border(1.dp, c.line, RoundedCornerShape(0.dp)) else Modifier)
+            .background(if (active) c.fg else c.bg, RoundedCornerShape(4.dp))
             .eInkClickable(onClick),
         contentAlignment = Alignment.Center,
     ) {
-        EInkIcon(type = icon, color = if (active) c.bg else c.fg, iconSize = 18.dp)
+        EInkIcon(type = icon, color = if (active) c.bg else c.fg, iconSize = 19.dp, strokeWidth = 1.5.dp)
     }
 }
 
+/** 文字型轻按钮：无边框、仅有文字的点击热区，用于头部与工具条。 */
 @Composable
 fun EInkMiniButton(
     text: String,
@@ -248,10 +236,10 @@ fun EInkMiniButton(
     val c = LocalEInkColors.current
     Box(
         modifier = modifier
-            .border(1.dp, c.line, RoundedCornerShape(0.dp))
-            .background(if (selected) c.fg else c.bg)
+            .background(if (selected) c.fg else c.bg, RoundedCornerShape(4.dp))
+            .border(1.dp, if (selected) c.fg else c.hairline, RoundedCornerShape(4.dp))
             .eInkClickable(onClick)
-            .padding(horizontal = 9.dp, vertical = 6.dp),
+            .padding(horizontal = 10.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -272,12 +260,13 @@ fun EInkChip(
     onClick: () -> Unit,
 ) {
     val c = LocalEInkColors.current
+    val shape = RoundedCornerShape(50)
     Box(
         modifier = modifier
-            .border(1.dp, if (selected) c.line else c.hairline, RoundedCornerShape(0.dp))
-            .background(if (selected) c.fg else c.bg)
+            .background(if (selected) c.fg else c.bg, shape)
+            .border(1.dp, if (selected) c.fg else c.hairline, shape)
             .eInkClickable(onClick)
-            .padding(horizontal = 11.dp, vertical = 7.dp),
+            .padding(horizontal = 13.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -297,10 +286,11 @@ fun EInkTag(
     modifier: Modifier = Modifier,
 ) {
     val c = LocalEInkColors.current
+    val shape = RoundedCornerShape(3.dp)
     Box(
         modifier = modifier
-            .border(1.dp, if (active) c.line else c.hairline, RoundedCornerShape(0.dp))
-            .background(if (active) c.fg else c.bg)
+            .background(if (active) c.fg else c.bg, shape)
+            .border(1.dp, if (active) c.fg else c.hairline, shape)
             .padding(horizontal = 5.dp, vertical = 1.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -308,7 +298,7 @@ fun EInkTag(
             text = text,
             color = if (active) c.bg else c.muted,
             fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Medium,
             maxLines = 1,
         )
     }
@@ -327,7 +317,7 @@ fun EInkRow(
     Row(
         modifier = base
             .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) {
@@ -373,7 +363,7 @@ fun EInkCheckRow(
         modifier = Modifier
             .fillMaxWidth()
             .eInkClickable { onCheckedChange(!checked) }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -393,15 +383,15 @@ fun EInkCheckMark(checked: Boolean, size: Dp = 20.dp) {
     Box(
         modifier = Modifier
             .size(size)
-            .border(1.dp, c.line, RoundedCornerShape(0.dp))
-            .background(if (checked) c.fg else c.bg),
+            .background(if (checked) c.fg else c.bg, RoundedCornerShape(3.dp))
+            .border(1.dp, if (checked) c.fg else c.hairline, RoundedCornerShape(3.dp)),
         contentAlignment = Alignment.Center,
     ) {
         if (checked) EInkIcon(EInkIconType.CHECK, color = c.bg, iconSize = size * 0.66f, strokeWidth = 2.dp)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** 底线式输入框：无外框，聚焦时底线加深。 */
 @Composable
 fun EInkField(
     value: String,
@@ -411,26 +401,28 @@ fun EInkField(
     modifier: Modifier = Modifier,
 ) {
     val c = LocalEInkColors.current
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(label, color = c.muted, fontSize = 12.sp) },
-        singleLine = singleLine,
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(0.dp),
-        textStyle = TextStyle(fontSize = 14.sp, color = c.fg),
-        colors = TextFieldDefaults.colors(
-            focusedTextColor = c.fg,
-            unfocusedTextColor = c.fg,
-            focusedIndicatorColor = c.line,
-            unfocusedIndicatorColor = c.line,
-            cursorColor = c.fg,
-            focusedLabelColor = c.muted,
-            unfocusedLabelColor = c.muted,
-            focusedContainerColor = c.bg,
-            unfocusedContainerColor = c.bg,
-        ),
-    )
+    var focused by remember { mutableStateOf(false) }
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = label,
+            color = if (focused) c.fg else c.muted,
+            fontSize = 11.sp,
+            letterSpacing = 0.3.sp,
+        )
+        Spacer(Modifier.height(5.dp))
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            singleLine = singleLine,
+            textStyle = TextStyle(fontSize = 15.sp, color = c.fg, lineHeight = 22.sp),
+            cursorBrush = SolidColor(c.fg),
+            modifier = Modifier
+                .fillMaxWidth()
+                .onFocusChanged { focused = it.isFocused },
+        )
+        Spacer(Modifier.height(6.dp))
+        EInkDivider(1.dp, if (focused) c.fg else c.hairline)
+    }
 }
 
 @Composable
@@ -440,6 +432,7 @@ fun EInkDialog(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = LocalEInkColors.current
+    BackHandler { onDismiss() }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -451,10 +444,10 @@ fun EInkDialog(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(c.bg)
-                .border(1.dp, c.line, RoundedCornerShape(0.dp))
+                .background(c.bg, RoundedCornerShape(8.dp))
+                .border(1.dp, c.hairline, RoundedCornerShape(8.dp))
                 .eInkClickable({})
-                .padding(16.dp),
+                .padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 18.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -465,11 +458,11 @@ fun EInkDialog(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                EInkIconButton(EInkIconType.CLOSE, onClick = onDismiss, size = 30.dp)
+                EInkIconButton(EInkIconType.CLOSE, onClick = onDismiss, size = 32.dp)
             }
             Spacer(Modifier.height(10.dp))
-            EInkDivider()
-            Spacer(Modifier.height(12.dp))
+            EInkHairline()
+            Spacer(Modifier.height(14.dp))
             content()
         }
     }
@@ -482,7 +475,7 @@ fun EInkLabel(text: String) {
         text = text,
         color = c.muted,
         style = EInkType.caption,
-        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+        modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
     )
 }
 
@@ -493,17 +486,13 @@ fun EInkStat(
     modifier: Modifier = Modifier,
 ) {
     val c = LocalEInkColors.current
-    Column(
-        modifier = modifier
-            .border(1.dp, c.hairline, RoundedCornerShape(0.dp))
-            .padding(horizontal = 10.dp, vertical = 10.dp),
-    ) {
-        Text(label, color = c.muted, style = EInkType.eyebrow, maxLines = 1)
-        Spacer(Modifier.height(6.dp))
+    Column(modifier = modifier.padding(horizontal = 0.dp, vertical = 4.dp)) {
+        Text(label, color = c.muted, style = EInkType.section, maxLines = 1)
+        Spacer(Modifier.height(5.dp))
         Text(
             text = value,
             color = c.fg,
-            fontSize = 17.sp,
+            fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -548,23 +537,16 @@ fun EInkEmpty(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 44.dp),
+            .padding(horizontal = 28.dp, vertical = 48.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .border(1.dp, c.hairline, RoundedCornerShape(0.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            EInkIcon(icon, color = c.muted, iconSize = 26.dp)
-        }
-        Spacer(Modifier.height(14.dp))
+        EInkIcon(icon, color = c.muted, iconSize = 30.dp, strokeWidth = 1.2.dp)
+        Spacer(Modifier.height(16.dp))
         Text(
             text = title,
             color = c.fg,
             fontSize = 15.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
         )
         if (!hint.isNullOrBlank()) {
@@ -577,7 +559,7 @@ fun EInkEmpty(
             )
         }
         if (actionText != null && onAction != null) {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(18.dp))
             EInkButton(text = actionText, onClick = onAction)
         }
     }
@@ -595,43 +577,28 @@ fun EInkCover(
     val c = LocalEInkColors.current
     Box(
         modifier = modifier
-            .background(c.bg)
-            .border(1.dp, c.line, RoundedCornerShape(0.dp)),
+            .background(c.bg, RoundedCornerShape(3.dp))
+            .border(1.dp, c.hairline, RoundedCornerShape(3.dp)),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(if (compact) 4.dp else 8.dp),
+                .padding(if (compact) 5.dp else 9.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                EInkIcon(
-                    EInkIconType.STAR,
-                    iconSize = if (compact) 6.dp else 8.dp,
-                    color = c.fg,
-                )
-                Spacer(Modifier.width(3.dp))
-                Text(
-                    text = "SR",
-                    color = c.muted,
-                    fontSize = if (compact) 6.sp else 7.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = (index + 1).toString().padStart(2, '0'),
-                    color = c.muted,
-                    fontSize = if (compact) 6.sp else 7.sp,
-                )
-            }
-            Spacer(Modifier.height(4.dp))
+            Text(
+                text = (index + 1).toString().padStart(2, '0'),
+                color = c.muted,
+                fontSize = if (compact) 6.sp else 7.sp,
+                letterSpacing = 0.6.sp,
+            )
+            Spacer(Modifier.height(3.dp))
             EInkDivider(1.dp, c.hairline)
-            Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
+            Spacer(Modifier.height(if (compact) 5.dp else 9.dp))
             Text(
                 text = title,
                 color = c.fg,
-                fontSize = if (compact) 9.sp else 13.sp,
-                lineHeight = if (compact) 11.sp else 17.sp,
+                fontSize = if (compact) 9.sp else 14.sp,
+                lineHeight = if (compact) 12.sp else 19.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = if (compact) 3 else 4,
                 overflow = TextOverflow.Ellipsis,
