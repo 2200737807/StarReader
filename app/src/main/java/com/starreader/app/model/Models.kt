@@ -33,7 +33,7 @@ data class Book(
 data class BookSource(
     val url: String,
     val name: String = "",
-    val enabled: Boolean = true,
+    var enabled: Boolean = true,
     val searchUrl: String = "",
     val discoverUrl: String = "",
     val bookListSelector: String = "",
@@ -57,7 +57,7 @@ data class ReplaceRule(
     val id: String,
     val pattern: String,
     val replacement: String = "",
-    val enabled: Boolean = true,
+    var enabled: Boolean = true,
 )
 
 @Serializable

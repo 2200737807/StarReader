@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
@@ -98,9 +98,9 @@ fun EInkScreen(
 @Composable
 fun EInkButton(
     text: String,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
     filled: Boolean = false,
-    onClick: () -> Unit,
 ) {
     val c = LocalEInkColors.current
     Box(
@@ -208,7 +208,7 @@ fun EInkField(
         singleLine = singleLine,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(0.dp),
-        colors = OutlinedTextFieldDefaults.colors(
+        colors = TextFieldDefaults.colors(
             focusedTextColor = c.fg,
             unfocusedTextColor = c.fg,
             focusedBorderColor = c.line,
@@ -216,7 +216,8 @@ fun EInkField(
             cursorColor = c.fg,
             focusedLabelColor = c.muted,
             unfocusedLabelColor = c.muted,
-            containerColor = c.bg,
+            focusedContainerColor = c.bg,
+            unfocusedContainerColor = c.bg,
         ),
     )
 }

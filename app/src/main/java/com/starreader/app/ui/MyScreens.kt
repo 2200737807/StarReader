@@ -96,17 +96,17 @@ fun SettingsScreen(activity: MainActivity, onBack: () -> Unit) {
             item { EInkLabel(stringResource(R.string.font_size) + " ${settings.fontSize}") }
             item {
                 Row(Modifier.padding(horizontal = 12.dp, vertical = 2.dp)) {
-                    EInkButton("A-") { Store.updateSettings { it.copy(fontSize = (it.fontSize - 2).coerceIn(12, 34)) } }
+                    EInkButton("A-", onClick =  { Store.updateSettings { it.copy(fontSize = (it.fontSize - 2).coerceIn(12, 34)) } }
                     Spacer(Modifier.width(6.dp))
-                    EInkButton("A+") { Store.updateSettings { it.copy(fontSize = (it.fontSize + 2).coerceIn(12, 34)) } }
+                    EInkButton("A+", onClick =  { Store.updateSettings { it.copy(fontSize = (it.fontSize + 2).coerceIn(12, 34)) } }
                 }
             }
             item { EInkLabel(stringResource(R.string.line_spacing) + " ${settings.lineSpacing}") }
             item {
                 Row(Modifier.padding(horizontal = 12.dp, vertical = 2.dp)) {
-                    EInkButton("-") { Store.updateSettings { it.copy(lineSpacing = (it.lineSpacing - 2).coerceIn(0, 24)) } }
+                    EInkButton("-", onClick =  { Store.updateSettings { it.copy(lineSpacing = (it.lineSpacing - 2).coerceIn(0, 24)) } }
                     Spacer(Modifier.width(6.dp))
-                    EInkButton("+") { Store.updateSettings { it.copy(lineSpacing = (it.lineSpacing + 2).coerceIn(0, 24)) } }
+                    EInkButton("+", onClick =  { Store.updateSettings { it.copy(lineSpacing = (it.lineSpacing + 2).coerceIn(0, 24)) } }
                 }
             }
             item { EInkRow(stringResource(R.string.clear_data), onClick = { confirmClear = true }) }
@@ -116,7 +116,7 @@ fun SettingsScreen(activity: MainActivity, onBack: () -> Unit) {
     if (confirmClear) {
         EInkDialog(stringResource(R.string.clear_data), onDismiss = { confirmClear = false }) {
             Row {
-                EInkButton(stringResource(R.string.confirm)) {
+                EInkButton(stringResource(R.string.confirm), onClick =  {
                     Store.clearAll()
                     confirmClear = false
                 }
@@ -145,7 +145,7 @@ fun SourcesScreen(onBack: () -> Unit) {
                 singleLine = false, modifier = Modifier.padding(horizontal = 8.dp)) }
             item {
                 Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
-                    EInkButton(stringResource(R.string.import_source)) {
+                    EInkButton(stringResource(R.string.import_source), onClick =  {
                         scope.launch {
                             val added = Store.upsertSources(SourceEngine.importText(jsonInput))
                             message = "$added"
@@ -158,7 +158,7 @@ fun SourcesScreen(onBack: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 8.dp)) }
             item {
                 Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
-                    EInkButton(stringResource(R.string.add_subscription)) {
+                    EInkButton(stringResource(R.string.add_subscription), onClick =  {
                         scope.launch {
                             runCatching { SourceEngine.fetchSubscription(subInput.trim()) }
                                 .onSuccess { sources ->
@@ -213,7 +213,7 @@ fun ReplaceRulesScreen(onBack: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 8.dp)) }
             item {
                 Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
-                    EInkButton(stringResource(R.string.add)) {
+                    EInkButton(stringResource(R.string.add), onClick =  {
                         if (pattern.isNotBlank()) {
                             Store.addRule(ReplaceRule(UUID.randomUUID().toString(), pattern, replacement))
                             pattern = ""

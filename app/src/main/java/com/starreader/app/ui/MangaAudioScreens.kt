@@ -180,7 +180,7 @@ fun AudioScreen(book: Book, onBack: () -> Unit) {
         )
         EInkDivider()
         Row(Modifier.padding(12.dp)) {
-            EInkButton(stringResource(R.string.prev_page)) {
+            EInkButton(stringResource(R.string.prev_page), onClick =  {
                 if (chapterIndex > 0) {
                     chapterIndex--
                     speaking = false
@@ -188,14 +188,14 @@ fun AudioScreen(book: Book, onBack: () -> Unit) {
                 }
             }
             Spacer(Modifier.width(6.dp))
-            EInkButton(stringResource(R.string.audio_play)) { speak() }
+            EInkButton(stringResource(R.string.audio_play), onClick =  { speak() }
             Spacer(Modifier.width(6.dp))
-            EInkButton(stringResource(R.string.audio_pause)) {
+            EInkButton(stringResource(R.string.audio_pause), onClick =  {
                 tts?.stop()
                 speaking = false
             }
             Spacer(Modifier.width(6.dp))
-            EInkButton(stringResource(R.string.next_page)) {
+            EInkButton(stringResource(R.string.next_page), onClick =  {
                 if (chapterIndex + 1 < book.chapters.size) {
                     chapterIndex++
                     speaking = false
