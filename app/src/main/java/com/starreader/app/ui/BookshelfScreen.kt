@@ -214,26 +214,26 @@ private fun BookMenuDialog(
         EInkField(note, { note = it }, stringResource(R.string.note), singleLine = false)
         Spacer(Modifier.height(10.dp))
         Row {
-            EInkButton(stringResource(R.string.save), onClick =  {
+            EInkButton(stringResource(R.string.save), onClick = {
                 book.note = note
                 Store.updateBook(book)
                 onDismiss()
-            }
+            })
             Spacer(Modifier.width(6.dp))
-            EInkButton(if (book.finished) stringResource(R.string.group_unread) else stringResource(R.string.group_read), onClick =  {
+            EInkButton(if (book.finished) stringResource(R.string.group_unread) else stringResource(R.string.group_read), onClick = {
                 book.finished = !book.finished
                 Store.updateBook(book)
                 onDismiss()
-            }
+            })
         }
         Spacer(Modifier.height(8.dp))
         Row {
             EInkButton(stringResource(R.string.read), onOpen)
             Spacer(Modifier.width(6.dp))
-            EInkButton(stringResource(R.string.delete), onClick =  {
+            EInkButton(stringResource(R.string.delete), onClick = {
                 Store.deleteBook(book.id)
                 onDismiss()
-            }
+            })
             Spacer(Modifier.weight(1f))
             EInkButton(stringResource(R.string.close), onDismiss)
         }

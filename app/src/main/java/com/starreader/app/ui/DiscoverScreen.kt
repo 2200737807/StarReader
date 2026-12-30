@@ -78,9 +78,9 @@ fun DiscoverScreen(
         EInkField(keyword, { keyword = it }, stringResource(R.string.discover_search_hint),
             modifier = Modifier.padding(8.dp))
         Row(Modifier.padding(horizontal = 8.dp)) {
-            EInkButton(stringResource(R.string.search), onClick =  { scope.launch { runSearch(keyword) } }
+            EInkButton(stringResource(R.string.search), onClick = { scope.launch { runSearch(keyword) } })
             Spacer(Modifier.width(6.dp))
-            EInkButton(stringResource(R.string.discover), onClick =  { scope.launch { runSearch("") } }
+            EInkButton(stringResource(R.string.discover), onClick = { scope.launch { runSearch("") } })
         }
         Spacer(Modifier.height(6.dp))
         EInkDivider()
