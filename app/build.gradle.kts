@@ -15,9 +15,18 @@ android {
         applicationId = "com.starreader.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 8
-        versionName = "2.3.4"
+        versionCode = 9
+        versionName = "2.4.0"
         resourceConfigurations += listOf("zh-rCN", "zh-rTW", "zh-rHK", "en", "ja", "ko")
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("signing/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     compileOptions {
@@ -34,10 +43,10 @@ android {
         getByName("release") {
             isMinifyEnabled = false
             isShrinkResources = false
+            signingConfig = signingConfigs.getByName("debug")
         }
         getByName("debug") {
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 

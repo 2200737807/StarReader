@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import com.starreader.app.BuildConfig
 import com.starreader.app.MainActivity
 import com.starreader.app.R
+import com.starreader.app.core.ChapterCache
 import com.starreader.app.core.SourceEngine
 import com.starreader.app.data.Store
 import com.starreader.app.model.BookSource
@@ -55,6 +56,8 @@ import java.util.UUID
 @Composable
 fun MyScreen(onNavigate: (String) -> Unit) {
     val c = LocalEInkColors.current
+    val updateState = rememberUpdateUiState()
+    var message by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().background(c.bg).verticalScroll(rememberScrollState())) {
         EInkMainHeader(
             title = stringResource(R.string.my),
@@ -81,11 +84,21 @@ fun MyScreen(onNavigate: (String) -> Unit) {
         MyMenuRow(EInkIconType.RECORD, stringResource(R.string.record)) { onNavigate("record") }
         MyMenuRow(EInkIconType.SETTINGS, stringResource(R.string.settings)) { onNavigate("settings") }
         MyMenuRow(EInkIconType.INFO, stringResource(R.string.about)) { onNavigate("about") }
+        UpdateMenuRow(updateState) { message = it }
+        if (message.isNotBlank()) {
+            Text(
+                text = message,
+                color = c.muted,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+            )
+        }
         Spacer(Modifier.height(20.dp))
         EInkLabel(stringResource(R.string.hint_gamepad))
         EInkLabel(stringResource(R.string.license))
         Spacer(Modifier.height(16.dp))
     }
+    UpdateDialogs(updateState) { message = it }
 }
 
 @Composable
@@ -119,7 +132,9 @@ fun SettingsScreen(activity: MainActivity, onBack: () -> Unit) {
     val version = Store.version
     val settings = Store.state.settings
     var confirmClear by remember { mutableStateOf(false) }
+    var confirmClearCache by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
+    val cacheStats = remember(version) { ChapterCache.stats() }
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json"),
@@ -305,6 +320,19 @@ fun SettingsScreen(activity: MainActivity, onBack: () -> Unit) {
                             Spacer(Modifier.width(6.dp))
                         }
                     }
+                    Spacer(Modifier.height(10.dp))
+                    Text(stringResource(R.string.preload_chapters), color = c.muted, style = EInkType.caption)
+                    Spacer(Modifier.height(6.dp))
+                    Row {
+                        listOf(0, 1, 3, 5).forEach { count ->
+                            val label = if (count == 0) stringResource(R.string.preload_off)
+                            else stringResource(R.string.preload_chapters_count, count)
+                            EInkChip(label, settings.preloadChapters == count) {
+                                Store.updateSettings { it.copy(preloadChapters = count) }
+                            }
+                            Spacer(Modifier.width(6.dp))
+                        }
+                    }
                 }
             }
             item {
@@ -341,6 +369,17 @@ fun SettingsScreen(activity: MainActivity, onBack: () -> Unit) {
             }
             item {
                 EInkRow(
+                    title = stringResource(R.string.chapter_cache),
+                    subtitle = stringResource(
+                        R.string.chapter_cache_hint,
+                        cacheStats.first,
+                        cacheStats.second / (1024 * 1024),
+                    ),
+                    onClick = { confirmClearCache = true },
+                )
+            }
+            item {
+                EInkRow(
                     title = stringResource(R.string.clear_records),
                     onClick = {
                         Store.clearEvents()
@@ -362,6 +401,31 @@ fun SettingsScreen(activity: MainActivity, onBack: () -> Unit) {
                     fontSize = 11.sp,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
                 )
+            }
+        }
+    }
+
+    if (confirmClearCache) {
+        EInkDialog(stringResource(R.string.chapter_cache), onDismiss = { confirmClearCache = false }) {
+            Text(
+                text = stringResource(R.string.chapter_cache_clear_hint),
+                color = c.fg,
+                fontSize = 13.sp,
+                lineHeight = 20.sp,
+            )
+            Spacer(Modifier.height(12.dp))
+            Row {
+                EInkButton(
+                    text = stringResource(R.string.confirm),
+                    onClick = {
+                        ChapterCache.clearAll()
+                        confirmClearCache = false
+                        message = context.getString(R.string.success)
+                    },
+                    filled = true,
+                )
+                Spacer(Modifier.width(8.dp))
+                EInkButton(stringResource(R.string.cancel), onClick = { confirmClearCache = false })
             }
         }
     }

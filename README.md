@@ -22,13 +22,14 @@
 | 模块 | 能力 |
 |---|---|
 | 书架 | 列表 / 网格 / 紧凑三种布局，平板双栏自适应；书籍备注；智能伴生分组（全部 / 未读 / 已读） |
-| 阅读器 | TXT 与 EPUB 解析分章、目录跳转、进度保存、书签、字号与行距调节、净化替换规则（正则，每章显示前生效） |
+| 阅读器 | TXT 与 EPUB 解析分章、目录跳转、进度保存、书签、字号与行距调节、净化替换规则（正则，每章显示前生效）；在线章节磁盘缓存 + 后台预加载（可配置前 1 章与后 0/1/3/5 章），净化规则变更自动失效，支持一键清理缓存 |
+| 应用内更新 | 「我的 → 检查更新」读取 GitHub Releases `latest` 通道，显示版本与更新说明、下载进度条，调用系统安装器覆盖升级；首次使用需授权「安装未知来源应用」 |
 | 书源与发现 | 导入阅读（Legado）书源 JSON 与订阅链接（大批量导入显示进度提示）、启用/停用/批量管理/连通性测试；发现页书源下拉标签云 → 分类 → 分类书籍列表，已启用书源内搜索；支持 CSS 选择器、JSONPath 与 Rhino JS 规则（`@js:` / `<js>`、`java.ajax` / `md5Encode` / `put` / `get` 等） |
 | 阅读记录 | 时间轴事件流 + 章节维度统计，展示今日与累计数据 |
 | 漫画 | 图片页阅读、双页模式、高对比（二值化）模式 |
 | 有声书 | 调用系统 TTS 朗读，支持播放/暂停/停止与语速调节 |
 | 翻页控制 | 触屏翻页，以及手柄与翻页器按键映射（DPAD、PAGE_UP/DOWN、音量键、L1/R1、BUTTON_1–4） |
-| 界面语言 | 简体中文 / English / 日本語 / 한국어 + 跟随系统；175 条界面词条四语 100% 对齐 |
+| 界面语言 | 简体中文 / English / 日本語 / 한국어 + 跟随系统；193 条界面词条四语 100% 对齐 |
 | 主题 | 纸白 / 反色两套，纯黑白线条 |
 
 ---
@@ -51,13 +52,13 @@
 - Kotlin 2.4.21 + Jetpack Compose（Compose BOM 2026.09.00 / Material3 1.5.0-beta01）
 - Android Gradle Plugin 9.5.3，JDK 21，compileSdk 37.2 / minSdk 26 / targetSdk 37
 - 运行时依赖仅：OkHttp 5.5.0、Jsoup 1.16.2、Coil 3.6.3、Kotlinx Serialization / Coroutines、Rhino 1.7.15（书源 JS 引擎）
-- 权限仅声明 `INTERNET` 与 `ACCESS_NETWORK_STATE`
+- 权限仅声明 `INTERNET`、`ACCESS_NETWORK_STATE` 与 `REQUEST_INSTALL_PACKAGES`（应用内更新）
 
 **当前基线**（云编译实测）：Debug APK 约 13.6 MB / 76 个包内条目，从零构建约 2 分 15 秒。
 
 ### 云编译
 
-推送到 `clean` 分支自动触发 `.github/workflows/build-star-reader.yml`，也可在 Actions 页面手动运行 `Build Star Reader Clean APK`。构建完成后在对应 run 的 Artifacts 下载 `StarReader-Clean-APK-<编号>`。
+推送到 `clean` 分支自动触发 `.github/workflows/build-star-reader.yml`，也可在 Actions 页面手动运行 `Build Star Reader Clean APK`。构建完成后在对应 run 的 Artifacts 下载 `StarReader-Clean-APK-<编号>`，同时自动发布到 GitHub Releases 的 `latest` 通道供应用内更新读取。
 
 ### 本地构建
 
@@ -67,7 +68,7 @@
 ./gradlew assembleDebug
 ```
 
-产物位于 `app/build/outputs/apk/debug/`。当前为 Debug 未签名构建，可直接侧载测试；`applicationId` 带 `.debug` 后缀。
+产物位于 `app/build/outputs/apk/debug/`。debug 与 release 共享固定签名 `app/signing/debug.keystore` 与包名 `com.starreader.app`（无 `.debug` 后缀），本地构建与云编译签名一致，可直接覆盖安装。该 keystore 仅用于分发一致性与侧载测试，不提供密钥保密性。若从 2.3.4 及更早的 `.debug` 包升级，需先卸载旧包一次；此后可直接应用内一键更新。
 
 ---
 

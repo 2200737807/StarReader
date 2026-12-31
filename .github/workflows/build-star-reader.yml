@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: star-reader-clean-${{ github.ref }}
@@ -48,13 +48,28 @@ jobs:
             echo "Expected 1 APK, found $COUNT"
             exit 1
           fi
-          mv "$APK_DIR"/*.apk "StarReader-2.0.0-clean-${GITHUB_RUN_NUMBER}.apk"
-          ls -lh StarReader-2.0.0-clean-*.apk
+          VERSION=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -1 | cut -d'"' -f2)
+          mv "$APK_DIR"/*.apk "StarReader-${VERSION}-clean-${GITHUB_RUN_NUMBER}.apk"
+          ls -lh StarReader-*-clean-*.apk
+
+      - name: Publish latest release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -1 | cut -d'"' -f2)
+          CODE=$(grep -o 'versionCode = [0-9]*' app/build.gradle.kts | head -1 | awk '{print $3}')
+          APK=$(ls StarReader-*-clean-*.apk)
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest "$APK" \
+            --title "Star Reader $VERSION" \
+            --notes "versionCode=$CODE
+
+          Star Reader $VERSION 自动构建，支持应用内一键更新。"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: StarReader-Clean-APK-${{ github.run_number }}
-          path: StarReader-2.0.0-clean-*.apk
+          path: StarReader-*-clean-*.apk
           if-no-files-found: error
           retention-days: 30

@@ -105,6 +105,7 @@ data class AppSettings(
     val customFontPath: String = "",
     val customFontName: String = "",
     val autoTurnSeconds: Int = 0,
+    val preloadChapters: Int = 3,
     val volumeKeyTurn: Boolean = true,
     val keepScreenOn: Boolean = true,
     val shelfLayout: String = "grid",

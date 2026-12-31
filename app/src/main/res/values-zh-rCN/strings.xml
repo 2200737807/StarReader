@@ -188,4 +188,22 @@
     <string name="importing">正在导入书源…</string>
     <string name="importing_hint">正在拉取订阅，请稍候</string>
     <string name="importing_count">正在写入 %1$d 个书源…</string>
+    <string name="check_update">检查更新</string>
+    <string name="update_checking">正在检查更新…</string>
+    <string name="update_up_to_date">已是最新版本</string>
+    <string name="update_available">发现新版本</string>
+    <string name="update_now">立即更新</string>
+    <string name="update_later">稍后</string>
+    <string name="update_download_progress">正在下载更新 %1$d%%</string>
+    <string name="update_install_permission">需要允许安装未知来源应用</string>
+    <string name="update_grant_permission">去开启</string>
+    <string name="update_failed">更新失败</string>
+    <string name="update_open_page">打开下载页</string>
+    <string name="version_short">v%1$s</string>
+    <string name="preload_chapters">预加载章节</string>
+    <string name="preload_off">关闭</string>
+    <string name="preload_chapters_count">%1$d 章</string>
+    <string name="chapter_cache">章节缓存</string>
+    <string name="chapter_cache_hint">%1$d 章 · %2$d MB</string>
+    <string name="chapter_cache_clear_hint">清除已缓存的在线章节？本地书籍不受影响。</string>
 </resources>

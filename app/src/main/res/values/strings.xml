@@ -188,4 +188,22 @@
     <string name="importing">Importing sources…</string>
     <string name="importing_hint">Fetching subscription, please wait</string>
     <string name="importing_count">Saving %1$d sources…</string>
+    <string name="check_update">Check for updates</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_up_to_date">Already up to date</string>
+    <string name="update_available">New version available</string>
+    <string name="update_now">Update now</string>
+    <string name="update_later">Later</string>
+    <string name="update_download_progress">Downloading update %1$d%%</string>
+    <string name="update_install_permission">Allow installation from unknown sources</string>
+    <string name="update_grant_permission">Enable</string>
+    <string name="update_failed">Update failed</string>
+    <string name="update_open_page">Open download page</string>
+    <string name="version_short">v%1$s</string>
+    <string name="preload_chapters">Preload chapters</string>
+    <string name="preload_off">Off</string>
+    <string name="preload_chapters_count">%1$d chapters</string>
+    <string name="chapter_cache">Chapter cache</string>
+    <string name="chapter_cache_hint">%1$d chapters · %2$d MB</string>
+    <string name="chapter_cache_clear_hint">Clear cached online chapters? Local books are unaffected.</string>
 </resources>

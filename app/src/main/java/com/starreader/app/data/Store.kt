@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import com.starreader.app.core.ChapterCache
 import com.starreader.app.model.AppSettings
 import com.starreader.app.model.AppState
 import com.starreader.app.model.Book
@@ -31,6 +32,7 @@ object Store {
 
     fun init(context: Context) {
         appContext = context.applicationContext
+        ChapterCache.init(appContext)
         stateFile = File(appContext.filesDir, "starreader-state.json")
         if (stateFile.exists()) {
             runCatching { json.decodeFromString<AppState>(stateFile.readText()) }
@@ -67,6 +69,7 @@ object Store {
         state.books.removeAll { it.id == id }
         state.events.removeAll { it.bookId == id }
         runCatching { File(appContext.filesDir, "books/$id").deleteRecursively() }
+        ChapterCache.clearBook(id)
         commit()
     }
 
@@ -211,6 +214,7 @@ object Store {
     fun clearAll() {
         val dir = File(appContext.filesDir, "books")
         if (dir.exists()) dir.deleteRecursively()
+        ChapterCache.clearAll()
         state = AppState()
         commit()
     }

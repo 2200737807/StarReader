@@ -44,12 +44,16 @@ import androidx.compose.ui.unit.sp
 import com.starreader.app.MainActivity
 import com.starreader.app.R
 import com.starreader.app.core.BookParser
+import com.starreader.app.core.ChapterCache
 import com.starreader.app.core.SourceEngine
 import com.starreader.app.data.Store
 import com.starreader.app.model.Book
 import com.starreader.app.model.BookType
+import com.starreader.app.model.Chapter
 import com.starreader.app.model.ReadEvent
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -131,23 +135,41 @@ fun ReaderScreen(
         }
     }
 
+    suspend fun resolveChapter(chapter: Chapter): String = withContext(Dispatchers.IO) {
+        if (book.type == BookType.ONLINE) {
+            val cached = ChapterCache.get(book.id, chapter.url, rulesKey)
+            if (cached != null) return@withContext cached
+            val source = Store.state.sources.firstOrNull { it.url == book.sourceUrl }
+                ?: throw IllegalStateException("Source missing")
+            val text = SourceEngine.chapterContent(source, chapter.url)
+            ChapterCache.put(book.id, chapter.url, rulesKey, text)
+            text
+        } else {
+            BookParser.chapterText(book, chapter.index)
+        }
+    }
+
     suspend fun loadChapter() {
-        loading = true
-        error = ""
         val chapter = book.chapters.getOrNull(chapterIndex)
         if (chapter == null) {
             content = ""
+            error = ""
             loading = false
             return
         }
+        val cached = withContext(Dispatchers.IO) {
+            if (book.type == BookType.ONLINE) ChapterCache.get(book.id, chapter.url, rulesKey) else null
+        }
+        if (cached != null) {
+            content = cached
+            error = ""
+            loading = false
+            return
+        }
+        loading = true
+        error = ""
         try {
-            content = if (book.type == BookType.ONLINE) {
-                val source = Store.state.sources.firstOrNull { it.url == book.sourceUrl }
-                    ?: throw IllegalStateException("Source missing")
-                SourceEngine.chapterContent(source, chapter.url)
-            } else {
-                BookParser.chapterText(book, chapterIndex)
-            }
+            content = resolveChapter(chapter)
         } catch (e: Exception) {
             content = ""
             error = e.message ?: loadError
@@ -157,6 +179,29 @@ fun ReaderScreen(
 
     LaunchedEffect(book.id, chapterIndex, rulesKey) {
         loadChapter()
+    }
+
+    // 后台预加载：当前章前 1 章 + 后 N 章，翻页时直接命中磁盘缓存
+    LaunchedEffect(book.id, chapterIndex, rulesKey, settings.preloadChapters) {
+        val count = settings.preloadChapters
+        if (book.type != BookType.ONLINE || count <= 0) return@LaunchedEffect
+        val source = Store.state.sources.firstOrNull { it.url == book.sourceUrl } ?: return@LaunchedEffect
+        withContext(Dispatchers.IO) {
+            val targets = mutableListOf<Int>()
+            if (chapterIndex > 0) targets.add(chapterIndex - 1)
+            for (i in (chapterIndex + 1)..(chapterIndex + count)) {
+                if (i < book.chapters.size) targets.add(i)
+            }
+            for (i in targets) {
+                if (!isActive) break
+                val chapter = book.chapters.getOrNull(i) ?: continue
+                if (ChapterCache.get(book.id, chapter.url, rulesKey) != null) continue
+                runCatching {
+                    val text = SourceEngine.chapterContent(source, chapter.url)
+                    if (text.isNotBlank()) ChapterCache.put(book.id, chapter.url, rulesKey, text)
+                }
+            }
+        }
     }
 
     DisposableEffect(settings.keepScreenOn) {

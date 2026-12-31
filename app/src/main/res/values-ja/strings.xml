@@ -188,4 +188,22 @@
     <string name="importing">ソースを読み込み中…</string>
     <string name="importing_hint">購読を取得しています。しばらくお待ちください</string>
     <string name="importing_count">%1$d 件のソースを保存中…</string>
+    <string name="check_update">更新を確認</string>
+    <string name="update_checking">更新を確認中…</string>
+    <string name="update_up_to_date">最新バージョンです</string>
+    <string name="update_available">新しいバージョンがあります</string>
+    <string name="update_now">今すぐ更新</string>
+    <string name="update_later">後で</string>
+    <string name="update_download_progress">更新をダウンロード中 %1$d%%</string>
+    <string name="update_install_permission">不明なソースからのインストールを許可してください</string>
+    <string name="update_grant_permission">設定を開く</string>
+    <string name="update_failed">更新に失敗しました</string>
+    <string name="update_open_page">ダウンロードページを開く</string>
+    <string name="version_short">v%1$s</string>
+    <string name="preload_chapters">章を先読み</string>
+    <string name="preload_off">オフ</string>
+    <string name="preload_chapters_count">%1$d 章</string>
+    <string name="chapter_cache">章キャッシュ</string>
+    <string name="chapter_cache_hint">%1$d 章 · %2$d MB</string>
+    <string name="chapter_cache_clear_hint">キャッシュ済みのオンライン章を削除しますか？ローカル書籍は影響されません。</string>
 </resources>
