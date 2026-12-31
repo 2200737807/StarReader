@@ -46,6 +46,7 @@ class UpdateUiState {
     var progress by mutableIntStateOf(0)
     var error by mutableStateOf("")
     var permissionHint by mutableStateOf(false)
+    var pendingRelease by mutableStateOf<UpdateInfo?>(null)
     var pendingApk by mutableStateOf<File?>(null)
 
     fun check(context: Context, scope: CoroutineScope, upToDate: String, onMessage: (String) -> Unit) {
@@ -64,10 +65,11 @@ class UpdateUiState {
 
     fun download(context: Context, scope: CoroutineScope, release: UpdateInfo) {
         if (!UpdateManager.canInstall(context)) {
+            pendingRelease = release
             permissionHint = true
-            pendingApk = null
             return
         }
+        pendingRelease = null
         downloading = true
         progress = 0
         error = ""
@@ -130,6 +132,11 @@ fun UpdateDialogs(state: UpdateUiState, onMessage: (String) -> Unit) {
     val scope = rememberCoroutineScope()
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        val release = state.pendingRelease
+        if (release != null && UpdateManager.canInstall(context)) {
+            state.pendingRelease = null
+            state.download(context, scope, release)
+        }
         val apk = state.pendingApk
         if (apk != null && apk.exists() && UpdateManager.canInstall(context)) {
             state.pendingApk = null
@@ -189,7 +196,13 @@ fun UpdateDialogs(state: UpdateUiState, onMessage: (String) -> Unit) {
     }
 
     if (state.permissionHint) {
-        EInkDialog(stringResource(R.string.update_install_permission), onDismiss = { state.permissionHint = false }) {
+        EInkDialog(
+            stringResource(R.string.update_install_permission),
+            onDismiss = {
+                state.permissionHint = false
+                state.pendingRelease = null
+            },
+        ) {
             Text(
                 text = stringResource(R.string.update_install_permission),
                 color = c.fg,
@@ -207,7 +220,13 @@ fun UpdateDialogs(state: UpdateUiState, onMessage: (String) -> Unit) {
                     filled = true,
                 )
                 Spacer(Modifier.width(8.dp))
-                EInkButton(stringResource(R.string.cancel), onClick = { state.permissionHint = false })
+                EInkButton(
+                    stringResource(R.string.cancel),
+                    onClick = {
+                        state.permissionHint = false
+                        state.pendingRelease = null
+                    },
+                )
             }
         }
     }
