@@ -206,4 +206,8 @@
     <string name="chapter_cache">章节缓存</string>
     <string name="chapter_cache_hint">%1$d 章 · %2$d MB</string>
     <string name="chapter_cache_clear_hint">清除已缓存的在线章节？本地书籍不受影响。</string>
+    <string name="read_mode">页模式</string>
+    <string name="read_mode_auto">自动</string>
+    <string name="read_mode_single">单页</string>
+    <string name="read_mode_dual">双页</string>
 </resources>

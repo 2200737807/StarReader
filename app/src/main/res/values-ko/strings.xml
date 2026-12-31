@@ -206,4 +206,8 @@
     <string name="chapter_cache">챕터 캐시</string>
     <string name="chapter_cache_hint">%1$d장 · %2$d MB</string>
     <string name="chapter_cache_clear_hint">캐시된 온라인 챕터를 삭제할까요? 로컬 도서는 영향을 받지 않습니다.</string>
+    <string name="read_mode">페이지 모드</string>
+    <string name="read_mode_auto">자동</string>
+    <string name="read_mode_single">단일 페이지</string>
+    <string name="read_mode_dual">두 페이지</string>
 </resources>

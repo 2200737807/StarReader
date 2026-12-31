@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -45,6 +46,7 @@ import com.starreader.app.MainActivity
 import com.starreader.app.R
 import com.starreader.app.core.BookParser
 import com.starreader.app.core.ChapterCache
+import com.starreader.app.core.Pagination
 import com.starreader.app.core.SourceEngine
 import com.starreader.app.data.Store
 import com.starreader.app.model.Book
@@ -57,48 +59,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import java.io.File
-
-private fun paginate(content: String, charsPerLine: Int, linesPerPage: Int): List<List<String>> {
-    val paras = content.split(Regex("\\n+")).map { it.trim() }.filter { it.isNotEmpty() }
-    if (paras.isEmpty()) return listOf(listOf(""))
-    val pages = mutableListOf<MutableList<String>>()
-    var page = mutableListOf<String>()
-    var used = 0
-    fun flush() {
-        if (page.isNotEmpty()) {
-            pages.add(page)
-            page = mutableListOf()
-            used = 0
-        }
-    }
-    for (para in paras) {
-        var rest = para
-        while (rest.isNotEmpty()) {
-            val gap = if (page.isEmpty()) 0 else 1
-            var remaining = linesPerPage - used - gap
-            if (remaining <= 0) {
-                flush()
-                remaining = linesPerPage
-            }
-            val capacity = (remaining * charsPerLine).coerceAtLeast(charsPerLine)
-            if (rest.length <= capacity) {
-                val lineCount = maxOf(1, (rest.length + charsPerLine - 1) / charsPerLine)
-                page.add(rest)
-                used += (if (page.size == 1) 0 else gap) + lineCount
-                rest = ""
-            } else {
-                val piece = rest.substring(0, capacity)
-                val lineCount = maxOf(1, (piece.length + charsPerLine - 1) / charsPerLine)
-                page.add(piece)
-                used += (if (page.size == 1) 0 else gap) + lineCount
-                flush()
-                rest = rest.substring(capacity)
-            }
-        }
-    }
-    flush()
-    return pages.ifEmpty { listOf(listOf("")) }
-}
 
 @Composable
 fun ReaderScreen(
@@ -223,14 +183,36 @@ fun ReaderScreen(
                 else -> FontFamily.Serif
             }
         }
-        val approxLines = ((maxHeight.value - 80f) / (fontSize * 1.5f + lineSpacing)).toInt().coerceAtLeast(4)
-        val charsPerLine = ((maxWidth.value - 56f) / (fontSize * 0.62f)).toInt().coerceAtLeast(10)
-        val pages = remember(content, charsPerLine, approxLines) {
-            paginate(content, charsPerLine, approxLines)
+        // 宽屏默认双页铺满；可在阅读器设置中强制单页或双页
+        val dual = when (settings.readMode) {
+            "dual" -> true
+            "single" -> false
+            else -> maxWidth >= 720.dp
+        }
+        val step = if (dual) 2 else 1
+        val lineHeightDp = fontSize * 1.5f + lineSpacing
+        val bodyHeightDp = (maxHeight.value - (if (controlsOpen) 54f else 0f) - 46f - 2f)
+            .coerceAtLeast(120f)
+        val textHeightDp = (bodyHeightDp - 28f).coerceAtLeast(48f)
+        val columnWidthDp = if (dual) {
+            ((maxWidth.value - 1f) / 2f - 40f).coerceAtLeast(120f)
+        } else {
+            (maxWidth.value.coerceAtMost(680f) - 48f).coerceAtLeast(120f)
+        }
+        val pages = remember(content, columnWidthDp, textHeightDp, fontSize, lineHeightDp, paragraphSpacing) {
+            Pagination.paginateLines(
+                content = content,
+                columnWidthDp = columnWidthDp,
+                heightDp = textHeightDp,
+                fontSizeSp = fontSize.toFloat(),
+                lineHeightDp = lineHeightDp,
+                paragraphSpacingDp = paragraphSpacing.toFloat(),
+            )
         }
 
-        LaunchedEffect(pages.size) {
-            if (page > pages.lastIndex) page = pages.lastIndex.coerceAtLeast(0)
+        LaunchedEffect(pages.size, step) {
+            val aligned = (page / step * step).coerceIn(0, pages.lastIndex.coerceAtLeast(0))
+            if (page != aligned) page = aligned
         }
 
         fun logRead() {
@@ -257,8 +239,8 @@ fun ReaderScreen(
         }
 
         fun nextPage() {
-            if (page + 1 < pages.size) {
-                page++
+            if (page + step < pages.size) {
+                page += step
             } else if (chapterIndex + 1 < book.chapters.size) {
                 chapterIndex++
                 page = 0
@@ -270,7 +252,7 @@ fun ReaderScreen(
 
         fun prevPage() {
             if (page > 0) {
-                page--
+                page = ((page - 1) / step * step).coerceAtLeast(0)
             } else if (chapterIndex > 0) {
                 chapterIndex--
                 page = 0
@@ -371,45 +353,50 @@ fun ReaderScreen(
                 EInkDivider()
             }
 
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 20.dp, vertical = 14.dp),
-                ) {
-                    if (error.isNotBlank()) {
-                        Text(
-                            text = error,
-                            color = c.fg,
-                            fontSize = 14.sp,
-                            lineHeight = 21.sp,
+            Box(Modifier.fillMaxWidth().weight(1f)) {
+                val pageArgs = PageRenderArgs(
+                    error = error,
+                    loading = loading,
+                    loadingText = loadingText,
+                    family = family,
+                    fontSize = fontSize,
+                    lineHeightDp = lineHeightDp,
+                    paragraphSpacing = paragraphSpacing,
+                    onRetry = { scope.launch { loadChapter() } },
+                )
+                if (dual) {
+                    Row(Modifier.fillMaxSize()) {
+                        PageColumn(
+                            lines = pages.getOrNull(page),
+                            args = pageArgs,
+                            showStatus = true,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .padding(horizontal = 20.dp, vertical = 14.dp),
                         )
-                        Spacer(Modifier.height(12.dp))
-                        EInkButton(
-                            text = stringResource(R.string.retry),
-                            onClick = { scope.launch { loadChapter() } },
-                            filled = true,
+                        Box(Modifier.width(1.dp).fillMaxHeight().background(c.hairline))
+                        PageColumn(
+                            lines = pages.getOrNull(page + 1),
+                            args = pageArgs,
+                            showStatus = false,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .padding(horizontal = 20.dp, vertical = 14.dp),
                         )
-                    } else if (loading) {
-                        Text(text = loadingText, color = c.muted, fontSize = 13.sp)
-                    } else {
-                        pages.getOrNull(page)?.forEach { para ->
-                            Text(
-                                text = para,
-                                color = c.fg,
-                                fontSize = fontSize.sp,
-                                lineHeight = (fontSize * 1.5f + lineSpacing).sp,
-                                fontFamily = family,
-                                textAlign = TextAlign.Justify,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(bottom = paragraphSpacing.dp),
-                            )
-                        }
+                    }
+                } else {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                        PageColumn(
+                            lines = pages.getOrNull(page),
+                            args = pageArgs,
+                            showStatus = true,
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .widthIn(max = 680.dp)
+                                .padding(horizontal = 24.dp, vertical = 14.dp),
+                        )
                     }
                 }
 
@@ -451,8 +438,13 @@ fun ReaderScreen(
                         val inChapter = if (pages.size <= 1) 0f else page.toFloat() / (pages.size - 1)
                         ((chapterIndex + inChapter) / book.chapters.size).coerceIn(0f, 1f)
                     }
+                    val range = if (dual && pages.getOrNull(page + 1) != null) {
+                        "${page + 1}-${page + 2}"
+                    } else {
+                        "${page + 1}"
+                    }
                     Text(
-                        text = "${chapterIndex + 1}/${book.chapters.size.coerceAtLeast(1)} · ${page + 1}/${pages.size}",
+                        text = "${chapterIndex + 1}/${book.chapters.size.coerceAtLeast(1)} · $range/${pages.size}",
                         color = c.muted,
                         fontSize = 11.sp,
                     )
@@ -589,6 +581,23 @@ fun ReaderScreen(
                         )
                     }
                     Spacer(Modifier.height(12.dp))
+                    Text(stringResource(R.string.read_mode), color = c.muted, style = EInkType.caption)
+                    Spacer(Modifier.height(6.dp))
+                    Row {
+                        listOf(
+                            "auto" to R.string.read_mode_auto,
+                            "single" to R.string.read_mode_single,
+                            "dual" to R.string.read_mode_dual,
+                        ).forEach { (mode, label) ->
+                            EInkChip(
+                                text = stringResource(label),
+                                selected = settings.readMode == mode,
+                                onClick = { Store.updateSettings { it.copy(readMode = mode) } },
+                            )
+                            Spacer(Modifier.width(6.dp))
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
                     Text(stringResource(R.string.auto_turn), color = c.muted, style = EInkType.caption)
                     Spacer(Modifier.height(6.dp))
                     Row {
@@ -617,6 +626,57 @@ fun ReaderScreen(
                     Spacer(Modifier.height(8.dp))
                     EInkButton(stringResource(R.string.close), onClick = { optionsOpen = false }, filled = true)
                 }
+            }
+        }
+    }
+}
+
+private data class PageRenderArgs(
+    val error: String,
+    val loading: Boolean,
+    val loadingText: String,
+    val family: FontFamily,
+    val fontSize: Int,
+    val lineHeightDp: Float,
+    val paragraphSpacing: Int,
+    val onRetry: () -> Unit,
+)
+
+@Composable
+private fun PageColumn(
+    lines: List<Pagination.PageLine>?,
+    args: PageRenderArgs,
+    showStatus: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val c = LocalEInkColors.current
+    val retryText = stringResource(R.string.retry)
+    Column(modifier) {
+        if (showStatus && args.error.isNotBlank()) {
+            Text(args.error, color = c.fg, fontSize = 14.sp, lineHeight = 21.sp)
+            Spacer(Modifier.height(12.dp))
+            EInkButton(retryText, onClick = args.onRetry, filled = true)
+        } else if (showStatus && args.loading) {
+            Text(args.loadingText, color = c.muted, fontSize = 13.sp)
+        } else {
+            lines?.forEach { line ->
+                Text(
+                    text = line.text,
+                    color = c.fg,
+                    fontSize = args.fontSize.sp,
+                    lineHeight = args.lineHeightDp.sp,
+                    fontFamily = args.family,
+                    textAlign = TextAlign.Justify,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (line.withParagraphSpacing) {
+                                Modifier.padding(bottom = args.paragraphSpacing.dp)
+                            } else {
+                                Modifier
+                            },
+                        ),
+                )
             }
         }
     }

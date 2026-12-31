@@ -1,7 +1,6 @@
 package com.starreader.app.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -108,18 +107,8 @@ private fun StarReaderContent(activity: MainActivity) {
     }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(c.bg)) {
-        val wide = maxWidth >= 840.dp
+        val wide = maxWidth >= 720.dp
         val showNav = readerBook == null && mangaBook == null && audioBook == null && overlay == null
-
-        BackHandler(enabled = readerBook != null || mangaBook != null || audioBook != null || overlay != null || tab != "bookshelf") {
-            when {
-                readerBook != null -> readerBook = null
-                mangaBook != null -> mangaBook = null
-                audioBook != null -> audioBook = null
-                overlay != null -> overlay = null
-                tab != "bookshelf" -> tab = "bookshelf"
-            }
-        }
 
         val body: @Composable () -> Unit = {
             AppBody(

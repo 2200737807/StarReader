@@ -206,4 +206,8 @@
     <string name="chapter_cache">章キャッシュ</string>
     <string name="chapter_cache_hint">%1$d 章 · %2$d MB</string>
     <string name="chapter_cache_clear_hint">キャッシュ済みのオンライン章を削除しますか？ローカル書籍は影響されません。</string>
+    <string name="read_mode">ページ表示</string>
+    <string name="read_mode_auto">自動</string>
+    <string name="read_mode_single">単ページ</string>
+    <string name="read_mode_dual">見開き</string>
 </resources>

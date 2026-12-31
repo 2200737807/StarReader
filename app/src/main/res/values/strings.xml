@@ -206,4 +206,8 @@
     <string name="chapter_cache">Chapter cache</string>
     <string name="chapter_cache_hint">%1$d chapters · %2$d MB</string>
     <string name="chapter_cache_clear_hint">Clear cached online chapters? Local books are unaffected.</string>
+    <string name="read_mode">Page layout</string>
+    <string name="read_mode_auto">Auto</string>
+    <string name="read_mode_single">Single page</string>
+    <string name="read_mode_dual">Two pages</string>
 </resources>
