@@ -53,6 +53,7 @@ import com.starreader.app.model.Chapter
 import com.starreader.app.model.ReadEvent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import java.io.File

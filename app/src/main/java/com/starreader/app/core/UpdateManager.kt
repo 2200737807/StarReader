@@ -100,11 +100,11 @@ object UpdateManager {
         val target = File(dir, "starreader-update.apk")
         val tmp = File(dir, "starreader-update.apk.part")
         val request = Request.Builder().url(url).header("User-Agent", "StarReader").build()
+        var written = 0L
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IllegalStateException("HTTP ${response.code}")
             val body = response.body ?: throw IllegalStateException("Empty response")
             val total = body.contentLength()
-            var written = 0L
             var lastPercent = -1
             body.byteStream().use { input ->
                 tmp.outputStream().use { output ->
