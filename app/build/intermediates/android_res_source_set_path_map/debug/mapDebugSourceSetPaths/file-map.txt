@@ -1,8 +1,0 @@
-com.starreader.app-pngs-0 /Users/yefeng/WorkBuddy/2026-12-30-21-34-40/StarReaderClean/app/build/generated/res/pngs/debug
-com.starreader.app-updated_navigation_xml-1 /Users/yefeng/WorkBuddy/2026-12-30-21-34-40/StarReaderClean/app/build/generated/updated_navigation_xml/debug
-com.starreader.app-packageDebugResources-2 /Users/yefeng/WorkBuddy/2026-12-30-21-34-40/StarReaderClean/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
-com.starreader.app-packageDebugResources-3 /Users/yefeng/WorkBuddy/2026-12-30-21-34-40/StarReaderClean/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
-com.starreader.app-debug-4 /Users/yefeng/WorkBuddy/2026-12-30-21-34-40/StarReaderClean/app/build/intermediates/merged_res/debug/mergeDebugResources
-com.starreader.app-debug-5 /Users/yefeng/WorkBuddy/2026-12-30-21-34-40/StarReaderClean/app/src/debug/res
-com.starreader.app-main-6 /Users/yefeng/WorkBuddy/2026-12-30-21-34-40/StarReaderClean/app/src/main/res
-gradleHome-0 /Users/yefeng/.gradle
