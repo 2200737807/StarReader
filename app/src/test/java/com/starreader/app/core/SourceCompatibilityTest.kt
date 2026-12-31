@@ -51,6 +51,17 @@ class SourceCompatibilityTest {
     }
 
     @Test
+    fun urlTemplateIsNotTreatedAsJsonPath() {
+        val json = """{"book_id":98765,"title":"测试书"}"""
+        val out = SourceEngine.debugEvalString(
+            "https://example.com/api/book/info?bookId={{$.book_id}}",
+            json,
+            "https://example.com/",
+        )
+        assertEquals("https://example.com/api/book/info?bookId=98765", out)
+    }
+
+    @Test
     fun staticJsonCategoriesKeepArgs() {
         val source = BookSource(
             url = "https://api-bc.wtzw.com#",

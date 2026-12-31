@@ -578,12 +578,10 @@ object SourceEngine {
             return if (out.startsWith("http") && out.endsWith(",")) out.dropLast(1) else out
         }
 
-        val expanded = if (rule.contains("{{")) fillTemplates(rule, content, ctx) else rule
+        // 含 {{...}} 的规则属于模板拼接，填充后直接作为字符串返回，不能再当 JSONPath/CSS 解析
+        if (rule.contains("{{")) return fillTemplates(rule, content, ctx)
 
-        // 纯模板规则，直接返回求值结果
-        val singleTemplate = Regex("^\\{\\{.+\\}\\}$").matches(rule)
-        if (singleTemplate) return expanded
-
+        val expanded = rule
         val json = content.json
         if (json != null) {
             val items = jsonSelect(json, expanded)
@@ -624,7 +622,14 @@ object SourceEngine {
     }
 
     private fun runJs(code: String, content: Content, ctx: EvalCtx): Any? {
-        val expanded = if (code.contains("{{")) fillTemplates(code, content, ctx) else code
+        // 必须在拼接 prelude 之前剥离规则前缀，否则 @js: / <js> 会以非法字符进入 JS
+        var raw = code.trim()
+        if (raw.startsWith("@js:")) raw = raw.removePrefix("@js:").trim()
+        if (raw.startsWith("<js>")) {
+            val end = raw.lastIndexOf("</js>")
+            raw = if (end > 4) raw.substring(4, end).trim() else raw.removePrefix("<js>").trim()
+        }
+        val expanded = if (raw.contains("{{")) fillTemplates(raw, content, ctx) else raw
         val prelude = "var result = null;\n" +
             "if (resultJson && resultJson.length > 0) { try { result = JSON.parse(resultJson); } catch (e) { result = resultText; } } else if (resultText && resultText.length > 0) { result = resultText; }\n"
         val bindings = mapOf(
