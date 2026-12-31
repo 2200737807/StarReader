@@ -73,7 +73,7 @@
 
 ## 兼容性与已知边界
 
-1. **书源**：兼容 Legado 书源 JSON 结构中的 CSS 选择器规则、JSONPath 规则与 Rhino JS 规则（`@js:` / `<js>`，含 `java.ajax`、`java.md5Encode`、`java.put/get` 等常用桥接）；依赖 `@js:` 网络请求签名的书源（如七猫优++ 系）可正常发现、搜索与阅读。仍不支持需要 WebView/Cookie 登录、`java.getCookie` 持久化或自定义复杂 Java 类的书源。
+1. **书源**：对齐 Legado 的发现与搜索规则链路——支持 CSS 选择器、JSONPath、`@js:` / `<js>` 规则与 `jsLib` 共享脚本库；支持 `@js:` 动态生成的发现分类、静态 `名称::地址` 与 JSON 分类数组、`header` 动态请求头、相对地址基于书源域名解析、`ruleBookInfo.init` 下钻、`java.ajax` / `md5Encode` / `put` / `get` / `getVariable` 等桥接，并按域名维护 Cookie。仍不支持需要 WebView 登录、持久化 `java.getCookie` 或自定义复杂 Java 类的书源；具体站点能否返回数据取决于上游接口是否放行。
 2. **本地格式**：首版支持 TXT 与 EPUB；PDF、MOBI、AZW3 尚未纳入。
 3. **数据持久化**：书籍、书源、替换规则、阅读记录与设置以本地 JSON 文件保存，不含云端同步。
 4. **面板控制**：通用 Android APK 不直接下发 EPD 面板波形与局部刷新指令；墨水屏优化集中在软件侧（零动画、静态渲染、减少无效重绘）。如需厂商级局部刷新与灰度波形，需针对具体机型接入厂商 EPD SDK。

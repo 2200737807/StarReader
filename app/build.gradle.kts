@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.Test
+
 plugins {
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.android.application)
@@ -64,4 +66,11 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.rhino)
     testImplementation("junit:junit:4.13.2")
+}
+
+tasks.withType<Test>().configureEach {
+    testLogging {
+        events("passed", "failed", "skipped")
+        showStandardStreams = true
+    }
 }
