@@ -58,7 +58,13 @@ object JsEngine {
                 }
                 ScriptableObject.putProperty(scope, key, js)
             }
-            val script = if (jsLib.isBlank()) code else "$jsLib\n$code"
+            // 容错：个别书源把 <js> 包裹一起传入脚本执行，剥离标签避免语法错误
+            var clean = code.trim()
+            if (clean.startsWith("<js>")) {
+                val end = clean.lastIndexOf("</js>")
+                clean = if (end > 4) clean.substring(4, end).trim() else clean.removePrefix("<js>").trim()
+            }
+            val script = if (jsLib.isBlank()) clean else "$jsLib\n$clean"
             val result = cx.evaluateString(scope, script, "starreader", 1, null)
             return convert(cx, scope, result)
         } finally {

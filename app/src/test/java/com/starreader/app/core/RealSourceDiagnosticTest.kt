@@ -44,6 +44,7 @@ class RealSourceDiagnosticTest {
             val c = runCatching { SourceEngine.exploreCategories(s) }.getOrDefault(emptyList()).firstOrNull() ?: continue
             val r = runCatching { SourceEngine.explore(s, c, 1) }.getOrElse {
                 println("DIAG probe $name error=${it.message}")
+                it.stackTraceToString().lineSequence().take(3).forEach { line -> println("DIAG stack $line") }
                 emptyList()
             }
             println("DIAG probe $name cat=${c.name} books=${r.size}")

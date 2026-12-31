@@ -330,12 +330,16 @@ object SourceEngine {
                 if (fetchError != null) throw IllegalStateException("$fetchError · ${spec.url}")
                 throw e
             }
-            // 发现页常见「伪分类地址 + <js> java.ajax 真实接口」：JS 失败时给出明确原因，不静默显示 0
+            // 发现页常见「伪分类地址 + <js> java.ajax 真实接口」：失败时给出明确原因，不静默显示 0
             if (list.isEmpty()) {
                 val ajaxError = ctx.store["__lastAjaxError"]
-                if (!ajaxError.isNullOrBlank()) throw IllegalStateException(ajaxError)
-                if (fetchError != null && content.json == null && source.exploreBookListSelector.isBlank()) {
-                    throw IllegalStateException("$fetchError · ${spec.url}")
+                val listRule = source.exploreBookListSelector.ifBlank { source.bookListSelector }.trim()
+                when {
+                    !ajaxError.isNullOrBlank() -> throw IllegalStateException(ajaxError)
+                    fetchError != null -> throw IllegalStateException("$fetchError · ${spec.url}")
+                    body.isBlank() -> throw IllegalStateException("空响应 · ${spec.url}")
+                    content.json == null && (listRule.startsWith("$") || listRule.startsWith("@json:")) ->
+                        throw IllegalStateException("返回非 JSON：${body.take(80).replace(Regex("\\s+"), " ")} · ${spec.url}")
                 }
             }
             list
