@@ -21,7 +21,7 @@ class PaginationTest {
 
         assertTrue("should span multiple pages, got ${pages.size}", pages.size > 1)
         for ((i, page) in pages.dropLast(1).withIndex()) {
-            val used = page.sumOf { line -> lineHeight + if (line.withParagraphSpacing) spacing else 0f }
+            val used = page.fold(0f) { acc, line -> acc + lineHeight + if (line.withParagraphSpacing) spacing else 0f }
             assertTrue("page $i usage $used / $usable too low", used >= usable * 0.78f)
             assertTrue("page $i overflow $used > $usable", used <= usable)
         }
@@ -39,7 +39,7 @@ class PaginationTest {
 
         assertTrue("should span multiple pages, got ${pages.size}", pages.size > 1)
         for ((i, page) in pages.dropLast(1).withIndex()) {
-            val used = page.sumOf { line -> lineHeight + if (line.withParagraphSpacing) spacing else 0f }
+            val used = page.fold(0f) { acc, line -> acc + lineHeight + if (line.withParagraphSpacing) spacing else 0f }
             assertTrue("dual page $i usage $used / $usable too low", used >= usable * 0.78f)
             assertTrue("dual page $i overflow $used > $usable", used <= usable)
         }
