@@ -210,4 +210,5 @@
     <string name="read_mode_auto">Auto</string>
     <string name="read_mode_single">Single page</string>
     <string name="read_mode_dual">Two pages</string>
+    <string name="adaptive_layout">Adaptive layout</string>
 </resources>

@@ -35,12 +35,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.starreader.app.MainActivity
@@ -172,9 +176,12 @@ fun ReaderScreen(
     }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(c.bg)) {
+        val density = LocalDensity.current
+        val textMeasurer = rememberTextMeasurer()
         val fontSize = settings.fontSize
         val lineSpacing = settings.lineSpacing
         val paragraphSpacing = settings.paragraphSpacing
+        val adaptive = settings.adaptiveLayout
         val family = remember(settings.fontFamily, settings.customFontPath) {
             when {
                 settings.fontFamily == "custom" && settings.customFontPath.isNotBlank() ->
@@ -192,23 +199,65 @@ fun ReaderScreen(
         }
         val step = if (dual) 2 else 1
         val lineHeightDp = fontSize * 1.5f + lineSpacing
+        val effectiveParagraphSpacing = paragraphSpacing * (fontSize / 18f)
         val bodyHeightDp = (maxHeight.value - (if (controlsOpen) 54f else 0f) - 46f - 2f)
             .coerceAtLeast(120f)
-        val textHeightDp = (bodyHeightDp - 28f).coerceAtLeast(48f)
-        val columnWidthDp = if (dual) {
-            ((maxWidth.value - 1f) / 2f - 40f).coerceAtLeast(120f)
+        val horizontalPaddingDp = if (adaptive) {
+            if (dual) (maxWidth.value * 0.025f).coerceIn(14f, 32f)
+            else (maxWidth.value * 0.055f).coerceIn(20f, 56f)
         } else {
-            (maxWidth.value.coerceAtMost(680f) - 48f).coerceAtLeast(120f)
+            if (dual) 20f else 24f
         }
-        val pages = remember(content, columnWidthDp, textHeightDp, fontSize, lineHeightDp, paragraphSpacing) {
-            Pagination.paginateLines(
-                content = content,
-                columnWidthDp = columnWidthDp,
-                heightDp = textHeightDp,
-                fontSizeSp = fontSize.toFloat(),
-                lineHeightDp = lineHeightDp,
-                paragraphSpacingDp = paragraphSpacing.toFloat(),
+        val verticalPaddingDp = if (adaptive) {
+            (bodyHeightDp * 0.02f).coerceIn(12f, 30f)
+        } else {
+            14f
+        }
+        val textHeightDp = (bodyHeightDp - 2f * verticalPaddingDp).coerceAtLeast(48f)
+        val columnWidthDp = if (adaptive) {
+            if (dual) (maxWidth.value - 1f) / 2f - 2f * horizontalPaddingDp
+            else maxWidth.value - 2f * horizontalPaddingDp
+        } else if (dual) {
+            (maxWidth.value - 1f) / 2f - 40f
+        } else {
+            maxWidth.value.coerceAtMost(680f) - 48f
+        }.coerceAtLeast(120f)
+
+        val bodyStyle = remember(family, fontSize, lineHeightDp) {
+            TextStyle(
+                fontSize = fontSize.sp,
+                lineHeight = lineHeightDp.sp,
+                fontFamily = family,
+                textAlign = TextAlign.Justify,
             )
+        }
+
+        // 用真实字体度量与容器像素分页，测量与渲染共用同一 TextStyle
+        val pages = remember(
+            content, columnWidthDp, textHeightDp, bodyStyle,
+            effectiveParagraphSpacing, textMeasurer, density,
+        ) {
+            val widthPx = with(density) { columnWidthDp.dp.toPx() }.toInt().coerceAtLeast(1)
+            val heightPx = with(density) { textHeightDp.dp.toPx() }.coerceAtLeast(1f)
+            val spacingPx = with(density) { effectiveParagraphSpacing.dp.toPx() }
+            val paragraphs = content.split(Regex("\\r?\\n+")).map { it.trim() }.filter { it.isNotEmpty() }
+                .map { para ->
+                    val layout = textMeasurer.measure(
+                        text = para,
+                        style = bodyStyle,
+                        constraints = Constraints(maxWidth = widthPx),
+                    )
+                    (0 until layout.lineCount).map { i ->
+                        Pagination.MeasuredLine(
+                            text = para.substring(
+                                layout.getLineStart(i),
+                                layout.getLineEnd(i, visibleEnd = true),
+                            ).trimEnd(),
+                            heightPx = (layout.getLineBottom(i) - layout.getLineTop(i)).coerceAtLeast(1f),
+                        )
+                    }
+                }
+            Pagination.paginateMeasured(paragraphs, heightPx, spacingPx)
         }
 
         LaunchedEffect(pages.size, step) {
@@ -359,11 +408,12 @@ fun ReaderScreen(
                     error = error,
                     loading = loading,
                     loadingText = loadingText,
-                    family = family,
-                    fontSize = fontSize,
-                    lineHeightDp = lineHeightDp,
-                    paragraphSpacing = paragraphSpacing,
+                    bodyStyle = bodyStyle,
                     onRetry = { scope.launch { loadChapter() } },
+                )
+                val pagePadding = Modifier.padding(
+                    horizontal = horizontalPaddingDp.dp,
+                    vertical = verticalPaddingDp.dp,
                 )
                 if (dual) {
                     Row(Modifier.fillMaxSize()) {
@@ -374,7 +424,7 @@ fun ReaderScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
-                                .padding(horizontal = 20.dp, vertical = 14.dp),
+                                .then(pagePadding),
                         )
                         Box(Modifier.width(1.dp).fillMaxHeight().background(c.hairline))
                         PageColumn(
@@ -384,7 +434,7 @@ fun ReaderScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
-                                .padding(horizontal = 20.dp, vertical = 14.dp),
+                                .then(pagePadding),
                         )
                     }
                 } else {
@@ -395,8 +445,8 @@ fun ReaderScreen(
                             showStatus = true,
                             modifier = Modifier
                                 .fillMaxHeight()
-                                .widthIn(max = 680.dp)
-                                .padding(horizontal = 24.dp, vertical = 14.dp),
+                                .then(if (adaptive) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().widthIn(max = 680.dp))
+                                .then(pagePadding),
                         )
                     }
                 }
@@ -598,6 +648,12 @@ fun ReaderScreen(
                             Spacer(Modifier.width(6.dp))
                         }
                     }
+                    Spacer(Modifier.height(8.dp))
+                    EInkCheckRow(
+                        title = stringResource(R.string.adaptive_layout),
+                        checked = settings.adaptiveLayout,
+                        onCheckedChange = { checked -> Store.updateSettings { it.copy(adaptiveLayout = checked) } },
+                    )
                     Spacer(Modifier.height(12.dp))
                     Text(stringResource(R.string.auto_turn), color = c.muted, style = EInkType.caption)
                     Spacer(Modifier.height(6.dp))
@@ -636,21 +692,19 @@ private data class PageRenderArgs(
     val error: String,
     val loading: Boolean,
     val loadingText: String,
-    val family: FontFamily,
-    val fontSize: Int,
-    val lineHeightDp: Float,
-    val paragraphSpacing: Int,
+    val bodyStyle: TextStyle,
     val onRetry: () -> Unit,
 )
 
 @Composable
 private fun PageColumn(
-    lines: List<Pagination.PageLine>?,
+    lines: List<Pagination.PageBlock>?,
     args: PageRenderArgs,
     showStatus: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val c = LocalEInkColors.current
+    val density = LocalDensity.current
     val retryText = stringResource(R.string.retry)
     Column(modifier) {
         if (showStatus && args.error.isNotBlank()) {
@@ -660,24 +714,16 @@ private fun PageColumn(
         } else if (showStatus && args.loading) {
             Text(args.loadingText, color = c.muted, fontSize = 13.sp)
         } else {
-            lines?.forEach { line ->
+            lines?.forEach { block ->
                 Text(
-                    text = line.text,
+                    text = block.text,
                     color = c.fg,
-                    fontSize = args.fontSize.sp,
-                    lineHeight = args.lineHeightDp.sp,
-                    fontFamily = args.family,
-                    textAlign = TextAlign.Justify,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .then(
-                            if (line.withParagraphSpacing) {
-                                Modifier.padding(bottom = args.paragraphSpacing.dp)
-                            } else {
-                                Modifier
-                            },
-                        ),
+                    style = args.bodyStyle,
+                    modifier = Modifier.fillMaxWidth(),
                 )
+                if (block.paragraphSpacingPx > 0.5f) {
+                    Spacer(Modifier.height(with(density) { block.paragraphSpacingPx.toDp() }))
+                }
             }
         }
     }

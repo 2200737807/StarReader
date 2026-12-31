@@ -123,4 +123,79 @@ object Pagination {
     }
 
     data class PageLine(val text: String, val withParagraphSpacing: Boolean)
+
+    /** 经真实文本测量得到的单行。heightPx 来自 TextMeasurer 的实测行高。 */
+    data class MeasuredLine(val text: String, val heightPx: Float)
+
+    /** 一页中的一个正文块：同一段落的连续若干行 + 段后间距。 */
+    data class PageBlock(
+        val lines: List<MeasuredLine>,
+        val paragraphSpacingPx: Float = 0f,
+    ) {
+        val text: String get() = lines.joinToString("\n") { it.text }
+        val heightPx: Float get() = lines.fold(0f) { acc, line -> acc + line.heightPx } + paragraphSpacingPx
+    }
+
+    /**
+     * 按实测行高精确分页，彻底消除估算误差导致的底部空白。
+     *
+     * 关键规则：段距不足时省略段距而不是把整行推到下一页；段落可跨页并在页内合并为单个块，
+     * 渲染与测量使用同一 TextStyle，页高利用率由实现保证。
+     */
+    fun paginateMeasured(
+        paragraphs: List<List<MeasuredLine>>,
+        heightPx: Float,
+        paragraphSpacingPx: Float,
+    ): List<List<PageBlock>> {
+        val limit = heightPx.coerceAtLeast(1f)
+        if (paragraphs.isEmpty()) {
+            return listOf(listOf(PageBlock(listOf(MeasuredLine("", limit)))))
+        }
+        val pages = mutableListOf<MutableList<PageBlock>>()
+        var page = mutableListOf<PageBlock>()
+        var used = 0f
+
+        fun flush() {
+            if (page.isNotEmpty()) {
+                pages.add(page)
+                page = mutableListOf()
+                used = 0f
+            }
+        }
+
+        for ((pIndex, para) in paragraphs.withIndex()) {
+            if (para.isEmpty()) continue
+            val isLastPara = pIndex == paragraphs.lastIndex
+            var lineIndex = 0
+            while (lineIndex < para.size) {
+                val start = lineIndex
+                var blockHeight = 0f
+                while (lineIndex < para.size) {
+                    val lineHeight = para[lineIndex].heightPx.coerceAtLeast(1f)
+                    if (used + blockHeight + lineHeight > limit + 0.5f) break
+                    if (page.isEmpty() && blockHeight == 0f && lineHeight > limit) {
+                        // 单行高于整页时强制放入，避免死循环
+                        blockHeight += lineHeight
+                        lineIndex++
+                        break
+                    }
+                    blockHeight += lineHeight
+                    lineIndex++
+                }
+                if (blockHeight == 0f) {
+                    flush()
+                    continue
+                }
+                val isParaEnd = lineIndex == para.size
+                val wantedSpacing = if (isParaEnd && !isLastPara) paragraphSpacingPx else 0f
+                // 空间不足以容纳段距时仅省略段距，不把已经放得下的正文行推向下一页
+                val spacing = if (used + blockHeight + wantedSpacing <= limit + 0.5f) wantedSpacing else 0f
+                page.add(PageBlock(para.subList(start, lineIndex), spacing))
+                used += blockHeight + spacing
+                if (!isParaEnd) flush()
+            }
+        }
+        flush()
+        return pages.ifEmpty { listOf(listOf(PageBlock(listOf(MeasuredLine("", limit))))) }
+    }
 }

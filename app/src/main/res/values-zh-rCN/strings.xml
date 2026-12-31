@@ -210,4 +210,5 @@
     <string name="read_mode_auto">自动</string>
     <string name="read_mode_single">单页</string>
     <string name="read_mode_dual">双页</string>
+    <string name="adaptive_layout">自适应排版</string>
 </resources>

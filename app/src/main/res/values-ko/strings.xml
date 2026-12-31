@@ -210,4 +210,5 @@
     <string name="read_mode_auto">자동</string>
     <string name="read_mode_single">단일 페이지</string>
     <string name="read_mode_dual">두 페이지</string>
+    <string name="adaptive_layout">적응형 레이아웃</string>
 </resources>

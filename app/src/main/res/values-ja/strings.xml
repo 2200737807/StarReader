@@ -210,4 +210,5 @@
     <string name="read_mode_auto">自動</string>
     <string name="read_mode_single">単ページ</string>
     <string name="read_mode_dual">見開き</string>
+    <string name="adaptive_layout">自動レイアウト</string>
 </resources>

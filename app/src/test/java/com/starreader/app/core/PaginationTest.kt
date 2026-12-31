@@ -51,4 +51,36 @@ class PaginationTest {
         assertTrue(Pagination.charWidth('a') < Pagination.charWidth('中') * 0.7f)
         assertTrue(Pagination.visualWidth("中文") > Pagination.visualWidth("ab"))
     }
+
+    @Test
+    fun measuredPaginationFillsPagesWithoutWastingLines() {
+        val paraLines = (1..80).map { Pagination.MeasuredLine("实测行 $it", 30f) }
+        val paragraphs = paraLines.chunked(3)
+        val height = 512f
+        val spacing = 10f
+        val pages = Pagination.paginateMeasured(paragraphs, height, spacing)
+
+        assertTrue("should span multiple pages, got ${pages.size}", pages.size > 1)
+        for ((i, page) in pages.dropLast(1).withIndex()) {
+            val used = page.fold(0f) { acc, block -> acc + block.heightPx }
+            assertTrue("page $i usage $used / $height too low", used >= height - 30f)
+            assertTrue("page $i overflow $used > $height", used <= height + 0.5f)
+        }
+        val rendered = pages.flatten().flatMap { it.lines }.joinToString("") { it.text }
+        assertEquals(paraLines.joinToString("") { it.text }, rendered)
+    }
+
+    @Test
+    fun paragraphSpacingNeverPushesLastLineToNextPage() {
+        val paragraphs = listOf(
+            listOf(Pagination.MeasuredLine("第一行", 30f), Pagination.MeasuredLine("第二行", 30f)),
+            listOf(Pagination.MeasuredLine("下一段", 30f)),
+        )
+        // 60px 正文 + 0px 剩余，段距放不下：不应额外增页或丢行
+        val pages = Pagination.paginateMeasured(paragraphs, 60f, 10f)
+        assertEquals(2, pages.size)
+        assertEquals("第一行\n第二行", pages[0].joinToString("\n") { it.text })
+        assertEquals(0f, pages[0].fold(0f) { acc, block -> acc + block.paragraphSpacingPx }, 0.01f)
+        assertEquals("下一段", pages[1].joinToString("\n") { it.text })
+    }
 }

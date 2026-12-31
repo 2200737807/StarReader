@@ -107,6 +107,7 @@ data class AppSettings(
     val autoTurnSeconds: Int = 0,
     val preloadChapters: Int = 3,
     val readMode: String = "auto",
+    val adaptiveLayout: Boolean = true,
     val volumeKeyTurn: Boolean = true,
     val keepScreenOn: Boolean = true,
     val shelfLayout: String = "grid",
