@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.starreader.app.core.RealSourceDiagnosticTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-31T11:49:58.325Z" hostname="xiefengdeMac-mini-1554.local" time="32.991">
+  <properties/>
+  <testcase name="diagnoseSubscription" classname="com.starreader.app.core.RealSourceDiagnosticTest" time="32.991"/>
+  <system-out><![CDATA[DIAG sources=463
+DIAG JS_CATS 洋柿子酱（优+++） https://fq-reader.invalid/source/v1 -> 19 [西方奇幻榜]
+DIAG JS_CATS 番茄小说（优+++） https://fanqienovel.com -> 79 [全部]
+DIAG JS_CATS 七猫官方（优+++） https://api-bc.wtzw.com#七猫官方API -> 1 [[{"title":"☃关键词:书名/作者]]>&#x1f516;<![CDATA[","type":"text","style":{"layout_flexGrow":1,"layout_flexBasisPercent":0.6}},{"title":"]]>&#x1f4e4;<![CDATA[搜索","type":"button","action":"java.searchBook(infoMap['☃关键词:书名/作者]]>&#x1f516;<![CDATA['] || '', `${source.bookSourceName}]
+DIAG JS_CATS 七猫聚合（优+++） https://api-bc.wtzw.com/#qimao-aggregate-md3 -> 1 [查看筛选结果 · 男频 · 热门 · 爽文]
+DIAG JS_CATS 拷贝轻说（优+++） https://www.mangacopy.com -> 72 [愛情]
+DIAG JS_CATS 异轻纵然（优+++） https://www.esjzone.cc -> 2 [我的收藏]
+DIAG JS_CATS 爱听小说（优+++） APP小说接口 -> 15 [玄幻]
+DIAG JS_CATS 得间小说（优+++） https://wechat.idejian.com -> 34 [热度榜]
+DIAG JS_CATS 得奇小说（优+++） https://www.deqixs.co -> 46 [全部]
+DIAG JS_CATS 速读谷子（优+++） https://www.suduguu.com/ -> 19 [完结小说]
+DIAG JS_CATS 速读谷子（优+++） https://suduguu.com/ -> 19 [最近更新]
+DIAG JS_CATS 速读谷子（优+++） https://www.sudugu.org/ -> 3 [・排行榜・]
+DIAG JS_CATS 速读谷子（优+++） https://www.sudugu.org -> 19 [最近更新]
+DIAG JS_CATS 天天看书（优+++） https://cn.ttkan.co -> 17 [连载]
+DIAG JS_CATS 天天看书（优+++） https://cn.ttkan.co/##@遇知 -> 17 [连载]
+DIAG JS_CATS 爱书库子（优+++） https://www.ishuku.com -> 31 []]>&#x1f4da;<![CDATA[ 男生]
+DIAG JS_CATS 小米阅读（优+++） https://reader.browser.miui.com/ -> 299 [男频周榜]
+DIAG JS_CATS 免费小说（优+++） https://cn.zhys.tw -> 34 []]>&#x1f4da;<![CDATA[ 分类浏览]
+DIAG JS_CATS 黄金书屋（优+++） https://www.huangjinwu.org/ -> 41 [排行榜]
+DIAG JS_CATS 可阅文学（优+++） https://m.kepub.net -> 9 [现当代文学]
+DIAG JS_CATS 镇魂小说（优++） https://www.zhenhunxiaoshuo.com/chaxun.html -> 25 []]>&#x1f525;<![CDATA[作者集]]>&#x1f525;<![CDATA[]
+DIAG JS_CATS 茶马小说（优++） https://www.chamabooks.net -> 30 [全部]
+DIAG JS_CATS 全本小说（优++） http://119.45.176.116:5006 -> 171 [༺ˇ»`ʚ 男生频道 ɞ´«ˇ༻]
+DIAG JS_CATS 古典文学（优+） http://yz4.chaoxing.com -> 69 [❀　　　　　❀超星推荐❀　　　　　❀]
+DIAG JS_CATS 阿巴小说（优+） http://xiaoshuo.uc.cn -> 10 [都市]
+DIAG JS_CATS 小米阅读（优+） https://reader.browser.miui.com/v2# -> 299 [男频周榜]
+DIAG JS_CATS 米读小说（优+） https://api.midureader.com/#@遇知 -> 65 [༺ˇ»`ʚ 男频 ɞ´«ˇ༻]
+DIAG JS_CATS 小米书城（优+） https://reader.browser.miui.com -> 299 [男频周榜]
+DIAG JS_CATS 神凑轻说（优+） https://m.shencou.com -> 28 [排行榜]
+DIAG JS_CATS 绿色小说（优） http://www.greentxt.net -> 10 [༺ˇ»`全部小说´«ˇ༻]
+DIAG JS_CATS 棉花小说（优） http://www.mianhuatang8.net/ -> 1 [分类]
+DIAG JS_CATS 秋风书屋（导） https://www.qiufengshuwu.com -> 1 [分类]
+DIAG JS_CATS 再看漫画（优+++） https://manhua.zaimanhua.com -> 56 []]>&#x1f3c6;<![CDATA[ 人气榜]
+DIAG JS_CATS 包子漫画（优+++） https://cn.baozimhcn.com -> 26 [全部]
+DIAG JS_CATS 包子漫画（优+++） https://cn.bzmanga.com -> 26 [全部]
+DIAG JS_CATS 酷酷追漫（优+++） http://cn.kukuc.cc -> 12 []]>&#x1f525;<![CDATA[ 总点击榜]
+DIAG JS_CATS 番茄漫画（优+++） 漫画官方本地接口  by咪咪喵原创  搬运请注明来源 -> 15 [全部分类]
+DIAG JS_CATS 奇漫屋子（优+++） https://m.qimanwu.app -> 3 [精品漫画]
+DIAG JS_CATS 卡拉漫画（优+++） https://www.kalamanhua.com -> 294 []]>&#x1f4cc;<![CDATA[ 全部·全部]
+DIAG JS_CATS 毒牙漫画（优+++） http://www.duya.cc -> 9 []]>&#x1f3e0;<![CDATA[ 首页推荐]
+DIAG JS_CATS 吉站漫画（优+++） https://m.g-mh.org/ -> 37 [全部]
+DIAG JS_CATS 吉站漫画（优+++） https://manhuafree.com/ -> 41 [全部]]>&#x1f30a;<![CDATA[分类]
+DIAG JS_CATS 武芊漫画（优+） https://comic.mkzcdn.com -> 74 [热门人气]
+DIAG JS_CATS 全免漫画（优） https://api-cdn.kaimanhua.com/##@遇知 -> 36 [热血]
+DIAG JS_CATS 全免漫画（优） https://api-cdn.kaimanhua.com/ -> 36 [热血]
+DIAG JS_CATS 全免漫画（优） https://api-cdn.kaimanhua.com -> 36 [热血]
+DIAG JS_CATS 奈飞工厂（优+++） https://www.netflixgc.com -> 96 [按最新]
+DIAG JS_CATS 爱听短剧（优+++） APP短剧接口 -> 3 [排行榜]
+DIAG JS_CATS 花花短剧（优++） 花花短剧APP -> 13 [古装剧场]
+DIAG JS_CATS 聪明视频（优+） https://shasha.one -> 98 [中]
+DIAG JS_CATS 番茄听书（优+++） 番茄听书官方本地接口  by咪咪喵原创  搬运请注明来源！ -> 229 []]>&#x1f431;<![CDATA[小说  全部分类]]>&#x1f431;<![CDATA[]
+DIAG JS_CATS 懒人听书（优+++） https://m.lrts.me/ -> 110 [儿童]
+DIAG JS_CATS 七猫听书（优+++） https://api-bc.wtzw.com#七猫听书 -> 1 [✨ 猜你喜欢]
+DIAG JS_CATS 超星网站（优+） http://yz4.chaoxing.com# -> 69 [❀　　　　　❀超星推荐❀　　　　　❀]
+DIAG JS_CATS 爱推书君（优） https://pre-api.tuishujun.com/ -> 532 []]>&#x1f525;<![CDATA[男频·新书榜]]>&#x1f525;<![CDATA[]
+DIAG JS_CATS 百度知道（优） https://zhidao.baidu.com/msearch -> 1 [进击的巨人]
+DIAG JS_CATS 晋江文学（优+++） https://m.jjwxc.net/channel/ -> 29 [月度榜]
+DIAG JS_CATS 起点中文（优++） http://111.170.19.23:49998 -> 336 [月票榜]
+DIAG JS_CATS 纵横中文（优+） https://www.zongheng.com/##zhbyjm7783 -> 100 [༺ˇ»`ʚ 排行榜 ɞ´«ˇ༻]
+DIAG JS_CATS 优谁小说（优+） http://xiaoshuo.uc.cn/ -> 10 [都市]
+DIAG JS_CATS 优谁小说（优+） http://xiaoshuo.uc.cn#yc1101 -> 10 [都市]
+DIAG JS_CATS 看看阅读（优） http://kkcc.top/ -> 262 [༺ˇ»`ʚ排行榜ɞ´«ˇ༻]
+DIAG withCategories=329 / 463
+DIAG qimao categories=73
+DIAG qimao target=异术超能 url=https://www.baidu.com/category/gender=2&category_id=219&need_filters=1&page={{page}}&need_category=1
+DIAG qimao explore error=HTTP 401 · https://api-bc.wtzw.com/api/v4/category/get-list?&gender=2&category_id=219&need_filters=1&page=1&need_category=1&sign=e7dec356386248cc3be007ca9fc1eec5
+DIAG qimao books=0
+DIAG probe 番茄小说（优+++） cat=全部 books=18
+DIAG probe book 骇夜：我在恐怖游戏里暴富 | 阿一不是阿二 | https://fanqienovel.com/api/book/info?bookId=7617740782291651646
+DIAG probe book 神通者 | 天蚕土豆 | https://fanqienovel.com/api/book/info?bookId=7665193065501445145
+DIAG probe 晋江文学（优+++） cat=月度榜 books=60
+DIAG probe book 从离开京城开始 |  | https://app-cdn.jjwxc.net/androidapi/novelbasicinfo?novelId=11269656
+DIAG probe book 明月独照我 |  | https://app-cdn.jjwxc.net/androidapi/novelbasicinfo?novelId=10821200
+DIAG probe 得间小说（优+++） cat=热度榜 books=0
+]]></system-out>
+  <system-err><![CDATA[Possibly running android unit test without robolectric
+java.lang.RuntimeException: Method isLoggable in android.util.Log not mocked. See https://developer.android.com/r/studio-ui/build/not-mocked for details.
+	at android.util.Log.isLoggable(Log.java)
+	at okhttp3.internal.platform.android.AndroidLog.enableLogging(AndroidLog.kt:132)
+	at okhttp3.internal.platform.android.AndroidLog.enable(AndroidLog.kt:109)
+	at okhttp3.internal.platform.PlatformRegistry.findPlatform(PlatformRegistry.kt:25)
+	at okhttp3.internal.platform.Platform$Companion.findPlatform(Platform.kt:252)
+	at okhttp3.internal.platform.Platform$Companion.access$findPlatform(Platform.kt:230)
+	at okhttp3.internal.platform.Platform.<clinit>(Platform.kt:231)
+	at okhttp3.OkHttpClient$Builder.<init>(OkHttpClient.kt:607)
+	at com.starreader.app.core.SourceEngineKt.<clinit>(SourceEngine.kt:86)
+	at com.starreader.app.core.SourceEngine.execute(SourceEngine.kt:131)
+	at com.starreader.app.core.SourceEngine.access$execute(SourceEngine.kt:103)
+	at com.starreader.app.core.SourceEngine$fetch$2.invokeSuspend(SourceEngine.kt:154)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:798)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+]]></system-err>
+</testsuite>

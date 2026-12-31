@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:android="http://schemas.android.com/apk/res/android" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="about">关于</string>
+    <string name="add">添加</string>
+    <string name="add_subscription">添加订阅</string>
+    <string name="all_sources">全部书源</string>
+    <string msgid="8719607706653693137" name="androidx_compose_foundation_autofill">"自动填充"</string>
+    <string msgid="1150566100598813236" name="androidx_compose_ui_autofill">"自动填充"</string>
+    <string name="app_name">Star Reader</string>
+    <string name="appearance">外观</string>
+    <string name="audio">有声书</string>
+    <string name="audio_auto_next">自动朗读下一章</string>
+    <string name="audio_minutes">%1$d 分钟</string>
+    <string name="audio_pause">暂停</string>
+    <string name="audio_play">播放</string>
+    <string name="audio_rate">语速</string>
+    <string name="audio_sleep">定时关闭</string>
+    <string name="audio_sleep_off">关闭</string>
+    <string name="audio_stop">停止</string>
+    <string name="auto_turn">自动翻页</string>
+    <string name="auto_turn_off">关闭</string>
+    <string name="auto_turn_seconds">%1$d 秒</string>
+    <string name="back">返回</string>
+    <string name="backup_done">备份已导出</string>
+    <string name="backup_export">导出备份</string>
+    <string name="backup_failed">备份失败</string>
+    <string name="backup_import">导入备份</string>
+    <string name="backup_restored">备份已恢复</string>
+    <string name="batch_delete">批量删除</string>
+    <string name="batch_deleted">已删除 %1$d 个书源</string>
+    <string name="batch_exit">完成</string>
+    <string name="batch_manage">批量</string>
+    <string name="book_count">共 %1$d 本 · 已读 %2$d 本</string>
+    <string name="bookmark">书签</string>
+    <string name="bookmarks">书签列表</string>
+    <string name="bookshelf">书架</string>
+    <string msgid="881409763997275156" name="call_notification_answer_action">"接听"</string>
+    <string msgid="8793775615905189152" name="call_notification_answer_video_action">"视频通话"</string>
+    <string msgid="3229508546291798546" name="call_notification_decline_action">"拒接"</string>
+    <string msgid="2659457946726154263" name="call_notification_hang_up_action">"挂断"</string>
+    <string msgid="6107532579223922871" name="call_notification_incoming_text">"来电"</string>
+    <string msgid="8623827134497363134" name="call_notification_ongoing_text">"正在通话"</string>
+    <string msgid="59049573811482460" name="call_notification_screening_text">"正在过滤来电"</string>
+    <string name="cancel">取消</string>
+    <string name="category_label">分类</string>
+    <string name="chapter">章</string>
+    <string name="chapter_cache">章节缓存</string>
+    <string name="chapter_cache_clear_hint">清除已缓存的在线章节？本地书籍不受影响。</string>
+    <string name="chapter_cache_hint">%1$d 章 · %2$d MB</string>
+    <string name="chapters">目录</string>
+    <string name="chapters_count">%1$d 章</string>
+    <string name="check_update">检查更新</string>
+    <string name="clear">清空</string>
+    <string name="clear_data">清空全部数据</string>
+    <string name="clear_data_hint">将清除全部书籍、书源、规则与阅读记录。</string>
+    <string name="clear_records">清除阅读记录</string>
+    <string name="close">关闭</string>
+    <string msgid="406453423630273620" name="close_drawer">"关闭导航菜单"</string>
+    <string msgid="7573152094250666567" name="close_sheet">"关闭工作表"</string>
+    <string name="confirm">确定</string>
+    <string name="confirm_batch_delete">确认删除选中的 %1$d 个书源？</string>
+    <string name="confirm_delete_book">确认删除这本书及本地文件？</string>
+    <string name="confirm_delete_source">确认删除该书源？</string>
+    <string name="continue_read">继续阅读</string>
+    <string name="data_settings">数据</string>
+    <string msgid="8038256446254964252" name="default_error_message">"输入无效"</string>
+    <string msgid="6312721426453364202" name="default_popup_window_title">"弹出式窗口"</string>
+    <string name="delete">删除</string>
+    <string name="disable_all">全部停用</string>
+    <string name="discover">发现</string>
+    <string name="discover_empty">没有结果，请检查书源</string>
+    <string name="discover_search_hint">在已启用书源中搜索书籍</string>
+    <string msgid="1890207353314751437" name="dropdown_menu">"下拉菜单"</string>
+    <string name="edit">编辑</string>
+    <string name="edit_rule">编辑规则</string>
+    <string name="eink_mode">墨水屏模式</string>
+    <string name="eink_mode_summary">纯黑白线条、零动画、无模糊</string>
+    <string name="enable_all">全部启用</string>
+    <string name="error_load">加载失败</string>
+    <string name="error_network">网络错误</string>
+    <string name="error_parse">解析失败</string>
+    <string name="follow_system">跟随系统</string>
+    <string name="font_custom">自定义</string>
+    <string name="font_family">字体</string>
+    <string name="font_import">导入字体</string>
+    <string name="font_import_failed">字体导入失败</string>
+    <string name="font_import_ok">字体已导入</string>
+    <string name="font_remove">移除字体</string>
+    <string name="font_sans">黑体</string>
+    <string name="font_serif">宋体</string>
+    <string name="font_size">字号</string>
+    <string name="group_all">全部</string>
+    <string name="group_read">已读</string>
+    <string name="group_unread">未读</string>
+    <string name="hint_gamepad">支持手柄与翻页器按键</string>
+    <string name="hint_import">支持 TXT 与 EPUB</string>
+    <string name="import_book">导入书籍</string>
+    <string name="import_done">已导入 %1$d 个书源</string>
+    <string name="import_file">从文件</string>
+    <string name="import_source">导入书源</string>
+    <string name="importing">正在导入书源…</string>
+    <string name="importing_count">正在写入 %1$d 个书源…</string>
+    <string name="importing_hint">正在拉取订阅，请稍候</string>
+    <string msgid="6827826412747255547" name="in_progress">"进行中"</string>
+    <string msgid="7933458017204019916" name="indeterminate">"部分选中"</string>
+    <string name="invalid_regex">正则表达式无效</string>
+    <string name="keep_screen_on">阅读时保持亮屏</string>
+    <string name="language">语言</string>
+    <string name="layout_compact">紧凑</string>
+    <string name="layout_grid">网格</string>
+    <string name="layout_list">列表</string>
+    <string name="license">GPL-3.0 许可</string>
+    <string name="line_spacing">行距</string>
+    <string name="load_more">加载更多</string>
+    <string name="loading">加载中…</string>
+    <string msgid="2988463736136100848" name="m3c_bottom_sheet_collapse_description">"收起底部动作条"</string>
+    <string msgid="1555567894577437024" name="m3c_bottom_sheet_dismiss_description">"关闭底部动作条"</string>
+    <string msgid="8403354765404029791" name="m3c_bottom_sheet_drag_handle_description">"拖动手柄"</string>
+    <string msgid="6670819569745899763" name="m3c_bottom_sheet_expand_description">"展开底部动作条"</string>
+    <string msgid="3010635850035863127" name="m3c_bottom_sheet_pane_title">"底部动作条"</string>
+    <string msgid="3990875819916144919" name="m3c_button_group_more_options">"更多选项"</string>
+    <string msgid="8166741421776570875" name="m3c_date_input_headline">"输入的日期"</string>
+    <string msgid="229313757840775812" name="m3c_date_input_headline_description">"输入的日期：%1$s"</string>
+    <string msgid="6116910750161463197" name="m3c_date_input_invalid_for_pattern">"日期不符合格式要求：%1$s"</string>
+    <string msgid="2521768508935305279" name="m3c_date_input_invalid_not_allowed">"日期无效：%1$s"</string>
+    <string msgid="7052898923934555305" name="m3c_date_input_invalid_year_range">"日期超出预期年份范围 %1$s - %2$s"</string>
+    <string msgid="2895559812010326913" name="m3c_date_input_label">"日期"</string>
+    <string msgid="1237013946323089826" name="m3c_date_input_no_input_description">"无"</string>
+    <string msgid="7306227249789210568" name="m3c_date_input_title">"选择日期"</string>
+    <string msgid="7605002211875882969" name="m3c_date_picker_headline">"选定的日期"</string>
+    <string msgid="3664277305226978227" name="m3c_date_picker_headline_description">"当前的选择：%1$s"</string>
+    <string msgid="8436650776581492840" name="m3c_date_picker_navigate_to_year_description">"切换到年份：%1$s"</string>
+    <string msgid="5811000998184572395" name="m3c_date_picker_no_selection_description">"无"</string>
+    <string msgid="7813882352367152251" name="m3c_date_picker_scroll_to_earlier_years">"滚动即可显示之前的年份"</string>
+    <string msgid="5727367015496556177" name="m3c_date_picker_scroll_to_later_years">"滚动即可显示之后的年份"</string>
+    <string msgid="1804346892470238807" name="m3c_date_picker_switch_to_calendar_mode">"切换到日历输入模式"</string>
+    <string msgid="6328798869762130418" name="m3c_date_picker_switch_to_day_selection">"激活即可更改月份和日期"</string>
+    <string msgid="2219746470065162704" name="m3c_date_picker_switch_to_input_mode">"切换到文本字段输入模式"</string>
+    <string msgid="7142101321095356500" name="m3c_date_picker_switch_to_next_month">"转到下个月"</string>
+    <string msgid="228438865139394590" name="m3c_date_picker_switch_to_previous_month">"转到上个月"</string>
+    <string msgid="1627411828238538995" name="m3c_date_picker_switch_to_year_selection">"激活即可更改年份"</string>
+    <string msgid="7430790972741451689" name="m3c_date_picker_title">"选择日期"</string>
+    <string msgid="3199387177749801575" name="m3c_date_picker_today_description">"今天"</string>
+    <string msgid="2068382232816991922" name="m3c_date_picker_year_picker_pane_title">"年份选择器可见"</string>
+    <string msgid="3190049423327661366" name="m3c_date_range_input_invalid_range_input">"输入的日期范围无效"</string>
+    <string msgid="3148384720560189467" name="m3c_date_range_input_title">"输入日期"</string>
+    <string msgid="2138321128465719402" name="m3c_date_range_picker_day_in_range">"在范围内"</string>
+    <string msgid="4947636797751277713" name="m3c_date_range_picker_end_headline">"结束日期"</string>
+    <string msgid="602077859540990149" name="m3c_date_range_picker_scroll_to_next_month">"滚动即可显示下个月"</string>
+    <string msgid="4592174524846109496" name="m3c_date_range_picker_scroll_to_previous_month">"滚动即可显示上个月"</string>
+    <string msgid="4665981448952749820" name="m3c_date_range_picker_start_headline">"开始日期"</string>
+    <string msgid="3134165431120340385" name="m3c_date_range_picker_title">"选择日期"</string>
+    <string msgid="7617233117134790350" name="m3c_dialog">"对话框"</string>
+    <string msgid="3177828188723359358" name="m3c_dropdown_menu_collapsed">"已收起"</string>
+    <string msgid="2360841780724299882" name="m3c_dropdown_menu_expanded">"已展开"</string>
+    <string msgid="8687821690726149911" name="m3c_dropdown_menu_toggle">"展开/收起下拉菜单"</string>
+    <string msgid="6072492480528318635" name="m3c_floating_toolbar_collapse">"收起工具栏"</string>
+    <string msgid="6880757017246780255" name="m3c_floating_toolbar_expand">"展开工具栏"</string>
+    <string msgid="5546418917311349543" name="m3c_floating_toolbar_more_options">"更多选项"</string>
+    <string msgid="6152806324422087846" name="m3c_search_bar_search">"搜索"</string>
+    <string msgid="6152755701819882931" name="m3c_snackbar_dismiss">"关闭"</string>
+    <string msgid="3868801555855510515" name="m3c_snackbar_pane_title">"提醒"</string>
+    <string msgid="7655536806087401899" name="m3c_suggestions_available">"以下是搜索建议"</string>
+    <string msgid="409352516511718051" name="m3c_time_input_dialog_title">"输入时间"</string>
+    <string msgid="2786685010796619560" name="m3c_time_picker_am">"上午"</string>
+    <string msgid="7412665527536641863" name="m3c_time_picker_dialog_title">"选择时间"</string>
+    <string msgid="2349193472625211372" name="m3c_time_picker_hour">"小时"</string>
+    <string msgid="9179527532316922345" name="m3c_time_picker_hour_24h_suffix">"%1$d 小时"</string>
+    <string msgid="1097071570318581307" name="m3c_time_picker_hour_error">"小时值必须介于 1 到 12 间"</string>
+    <string msgid="7720688108712561777" name="m3c_time_picker_hour_error_24h">"小时值必须介于 0 到 23 间"</string>
+    <string msgid="8876759303332837035" name="m3c_time_picker_hour_selection">"选择小时"</string>
+    <string msgid="3458167507790628988" name="m3c_time_picker_hour_suffix">"%1$d 点"</string>
+    <string msgid="6973808109666874069" name="m3c_time_picker_hour_text_field">"输入小时"</string>
+    <string msgid="4313071914266462005" name="m3c_time_picker_minute">"分钟"</string>
+    <string msgid="8576727470211431214" name="m3c_time_picker_minute_error">"分钟值必须介于 0 到 59 间"</string>
+    <string msgid="4699133535056739733" name="m3c_time_picker_minute_selection">"选择分钟"</string>
+    <string msgid="5064177921781937179" name="m3c_time_picker_minute_suffix">"%1$d 分钟"</string>
+    <string msgid="7661234488295443182" name="m3c_time_picker_minute_text_field">"输入分钟"</string>
+    <string msgid="5865171949528594571" name="m3c_time_picker_period_toggle_description">"选择上午或下午"</string>
+    <string msgid="6616362054113087709" name="m3c_time_picker_pm">"下午"</string>
+    <string msgid="4323189593686596153" name="m3c_time_picker_toggle_keyboard">"切换到文字输入模式"</string>
+    <string msgid="207258581847097723" name="m3c_time_picker_toggle_scroll">"切换到滚动模式"</string>
+    <string msgid="1380272826693645088" name="m3c_time_picker_toggle_touch">"切换到时钟模式"</string>
+    <string msgid="2459257441039462682" name="m3c_time_scroll_dialog_title">"选择时间"</string>
+    <string msgid="1805687647081129904" name="m3c_tooltip_long_press_label">"显示提示"</string>
+    <string msgid="5460405025248574620" name="m3c_tooltip_pane_description">"提示"</string>
+    <string msgid="6564222473543418073" name="m3c_wide_navigation_rail_close_rail">"关闭此栏"</string>
+    <string msgid="8350283435461615411" name="m3c_wide_navigation_rail_pane_title">"侧边导航栏"</string>
+    <string name="manage_sources">管理书源</string>
+    <string name="manga">漫画</string>
+    <string name="manga_binarize">高对比</string>
+    <string name="manga_dual">双页</string>
+    <string name="manga_fill">填充屏幕</string>
+    <string name="manga_rtl">日漫方向</string>
+    <string name="mark_read">标为已读</string>
+    <string name="mark_unread">标为未读</string>
+    <string name="more">更多</string>
+    <string name="my">我的</string>
+    <string msgid="542007171693138492" name="navigation_menu">"导航菜单"</string>
+    <string name="next_page">下一页</string>
+    <string name="no_bookmarks">暂无书签</string>
+    <string name="no_books">暂无书籍，请导入 TXT 或 EPUB 文件</string>
+    <string name="no_categories">该书源未提供发现分类，可直接搜索</string>
+    <string name="no_match">没有匹配的书籍</string>
+    <string name="no_more">没有更多结果</string>
+    <string name="no_results_hint">换个关键词或书源试试</string>
+    <string name="no_source_parsed">未解析到有效书源</string>
+    <string name="no_sources">暂无书源，请先导入书源订阅</string>
+    <string msgid="6610465462668679431" name="not_selected">"未选择"</string>
+    <string name="note">备注</string>
+    <string name="note_hint">为这本书写一条备注</string>
+    <string name="ok">好的</string>
+    <string name="page">页</string>
+    <string name="paragraph_spacing">段距</string>
+    <string name="preload_chapters">预加载章节</string>
+    <string name="preload_chapters_count">%1$d 章</string>
+    <string name="preload_off">关闭</string>
+    <string name="prev_page">上一页</string>
+    <string name="progress">进度</string>
+    <string msgid="5941395253238309765" name="range_end">"范围终点"</string>
+    <string msgid="7097486360902471446" name="range_start">"范围起点"</string>
+    <string name="read">阅读</string>
+    <string name="read_mode">页模式</string>
+    <string name="read_mode_auto">自动</string>
+    <string name="read_mode_dual">双页</string>
+    <string name="read_mode_single">单页</string>
+    <string name="reader_settings">阅读选项</string>
+    <string name="reading_settings">阅读</string>
+    <string name="record">阅读记录</string>
+    <string name="record_chapters">章节维度</string>
+    <string name="record_empty">暂无阅读记录</string>
+    <string name="record_timeline">时间轴</string>
+    <string name="record_today">今日</string>
+    <string name="record_total">累计</string>
+    <string name="refresh">刷新</string>
+    <string name="replace_enable">启用</string>
+    <string name="replace_hint">规则在每章显示前生效</string>
+    <string name="replace_pattern">查找（正则）</string>
+    <string name="replace_rules">净化替换</string>
+    <string name="replace_with">替换为</string>
+    <string name="retry">重试</string>
+    <string name="rule_count">共 %1$d 条规则</string>
+    <string name="save">保存</string>
+    <string name="search">搜索</string>
+    <string name="search_sources">筛选书源</string>
+    <string name="select_all">全选</string>
+    <string msgid="6043586758067023" name="selected">"已选择"</string>
+    <string name="selected_count">已选 %1$d 项</string>
+    <string name="settings">设置</string>
+    <string msgid="2792228137354697160" name="snackbar_pane_title">"提醒"</string>
+    <string name="sort">排序</string>
+    <string name="sort_added">添加时间</string>
+    <string name="sort_progress">阅读进度</string>
+    <string name="sort_recent">最近阅读</string>
+    <string name="sort_title">书名</string>
+    <string name="source_categories_count">%1$d 个发现分类</string>
+    <string name="source_disable">停用</string>
+    <string name="source_disabled_tag">停用</string>
+    <string name="source_enable">启用</string>
+    <string name="source_enabled_tag">启用</string>
+    <string name="source_import_hint">粘贴阅读书源 JSON 或订阅链接</string>
+    <string name="source_json_input">书源 JSON</string>
+    <string name="source_label">书源</string>
+    <string name="source_manage">书源管理</string>
+    <string name="source_name">名称</string>
+    <string name="source_none_selected">未选择书源</string>
+    <string name="source_subscribe">书源订阅</string>
+    <string name="source_summary">已启用 %1$d / 共 %2$d</string>
+    <string name="source_test">测试</string>
+    <string name="source_test_result">测试结果</string>
+    <string name="source_testing">测试中…</string>
+    <string name="source_url">书源地址</string>
+    <string name="stat_books">书籍</string>
+    <string name="stat_days">天数</string>
+    <string msgid="4139871816613051306" name="state_empty">"空白"</string>
+    <string msgid="5834637030682409883" name="state_off">"已关闭"</string>
+    <string msgid="1490883874751719580" name="state_on">"已开启"</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
+    <string name="subscribe_url_input">订阅链接</string>
+    <string name="success">完成</string>
+    <string msgid="2561197295334830845" name="switch_role">"开关"</string>
+    <string msgid="1672349317127674378" name="tab">"标签页"</string>
+    <string msgid="5946805113151406391" name="template_percent">"百分之 <xliff:g id="PERCENTAGE">%1$d</xliff:g>。"</string>
+    <string name="theme">主题</string>
+    <string name="theme_invert">反色</string>
+    <string name="theme_light">纸白</string>
+    <string name="toc">目录</string>
+    <string msgid="3765533235322692011" name="tooltip_description">"提示"</string>
+    <string msgid="3124740595719787496" name="tooltip_label">"显示提示"</string>
+    <string name="unselect_all">取消全选</string>
+    <string name="update_available">发现新版本</string>
+    <string name="update_checking">正在检查更新…</string>
+    <string name="update_download_progress">正在下载更新 %1$d%%</string>
+    <string name="update_failed">更新失败</string>
+    <string name="update_grant_permission">去开启</string>
+    <string name="update_install_permission">需要允许安装未知来源应用</string>
+    <string name="update_later">稍后</string>
+    <string name="update_now">立即更新</string>
+    <string name="update_open_page">打开下载页</string>
+    <string name="update_up_to_date">已是最新版本</string>
+    <string name="version">版本</string>
+    <string name="version_short">v%1$s</string>
+    <string name="volume_key_turn">音量键翻页</string>
+</resources>

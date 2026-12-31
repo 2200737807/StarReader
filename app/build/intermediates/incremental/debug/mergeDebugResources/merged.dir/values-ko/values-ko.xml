@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:android="http://schemas.android.com/apk/res/android" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="about">정보</string>
+    <string name="add">추가</string>
+    <string name="add_subscription">구독 추가</string>
+    <string name="all_sources">전체 소스</string>
+    <string msgid="8719607706653693137" name="androidx_compose_foundation_autofill">"자동 완성"</string>
+    <string msgid="1150566100598813236" name="androidx_compose_ui_autofill">"자동 완성"</string>
+    <string name="app_name">Star Reader</string>
+    <string name="appearance">화면</string>
+    <string name="audio">오디오북</string>
+    <string name="audio_auto_next">다음 장 자동 재생</string>
+    <string name="audio_minutes">%1$d분</string>
+    <string name="audio_pause">일시정지</string>
+    <string name="audio_play">재생</string>
+    <string name="audio_rate">속도</string>
+    <string name="audio_sleep">취침 타이머</string>
+    <string name="audio_sleep_off">끄기</string>
+    <string name="audio_stop">정지</string>
+    <string name="auto_turn">자동 페이지 넘김</string>
+    <string name="auto_turn_off">끄기</string>
+    <string name="auto_turn_seconds">%1$d초</string>
+    <string name="back">뒤로</string>
+    <string name="backup_done">백업을 내보냈습니다</string>
+    <string name="backup_export">백업 내보내기</string>
+    <string name="backup_failed">백업 실패</string>
+    <string name="backup_import">백업 가져오기</string>
+    <string name="backup_restored">백업을 복원했습니다</string>
+    <string name="batch_delete">일괄 삭제</string>
+    <string name="batch_deleted">소스 %1$d개를 삭제했습니다</string>
+    <string name="batch_exit">완료</string>
+    <string name="batch_manage">일괄</string>
+    <string name="book_count">%1$d권 · 완독 %2$d권</string>
+    <string name="bookmark">책갈피</string>
+    <string name="bookmarks">책갈피 목록</string>
+    <string name="bookshelf">서재</string>
+    <string msgid="881409763997275156" name="call_notification_answer_action">"통화"</string>
+    <string msgid="8793775615905189152" name="call_notification_answer_video_action">"동영상"</string>
+    <string msgid="3229508546291798546" name="call_notification_decline_action">"거절"</string>
+    <string msgid="2659457946726154263" name="call_notification_hang_up_action">"전화 끊기"</string>
+    <string msgid="6107532579223922871" name="call_notification_incoming_text">"수신 전화"</string>
+    <string msgid="8623827134497363134" name="call_notification_ongoing_text">"진행 중인 통화"</string>
+    <string msgid="59049573811482460" name="call_notification_screening_text">"수신 전화 검사 중"</string>
+    <string name="cancel">취소</string>
+    <string name="category_label">분류</string>
+    <string name="chapter">장</string>
+    <string name="chapter_cache">챕터 캐시</string>
+    <string name="chapter_cache_clear_hint">캐시된 온라인 챕터를 삭제할까요? 로컬 도서는 영향을 받지 않습니다.</string>
+    <string name="chapter_cache_hint">%1$d장 · %2$d MB</string>
+    <string name="chapters">목차</string>
+    <string name="chapters_count">%1$d장</string>
+    <string name="check_update">업데이트 확인</string>
+    <string name="clear">지우기</string>
+    <string name="clear_data">모든 데이터 지우기</string>
+    <string name="clear_data_hint">모든 책, 소스, 규칙, 독서 기록을 삭제합니다.</string>
+    <string name="clear_records">독서 기록 지우기</string>
+    <string name="close">닫기</string>
+    <string msgid="406453423630273620" name="close_drawer">"탐색 메뉴 닫기"</string>
+    <string msgid="7573152094250666567" name="close_sheet">"시트 닫기"</string>
+    <string name="confirm">확인</string>
+    <string name="confirm_batch_delete">선택한 소스 %1$d개를 삭제할까요?</string>
+    <string name="confirm_delete_book">이 책과 로컬 파일을 삭제할까요?</string>
+    <string name="confirm_delete_source">이 소스를 삭제할까요?</string>
+    <string name="continue_read">이어서 읽기</string>
+    <string name="data_settings">데이터</string>
+    <string msgid="8038256446254964252" name="default_error_message">"입력이 잘못됨"</string>
+    <string msgid="6312721426453364202" name="default_popup_window_title">"팝업 창"</string>
+    <string name="delete">삭제</string>
+    <string name="disable_all">모두 비활성화</string>
+    <string name="discover">발견</string>
+    <string name="discover_empty">결과가 없습니다. 소스를 확인하세요</string>
+    <string name="discover_search_hint">활성 소스에서 책 검색</string>
+    <string msgid="1890207353314751437" name="dropdown_menu">"드롭다운 메뉴"</string>
+    <string name="edit">편집</string>
+    <string name="edit_rule">규칙 편집</string>
+    <string name="eink_mode">전자잉크 모드</string>
+    <string name="eink_mode_summary">흑백 선과 글자만 사용, 애니메이션 없음</string>
+    <string name="enable_all">모두 활성화</string>
+    <string name="error_load">불러오기 실패</string>
+    <string name="error_network">네트워크 오류</string>
+    <string name="error_parse">파싱 오류</string>
+    <string name="follow_system">시스템 설정 따르기</string>
+    <string name="font_custom">사용자 지정</string>
+    <string name="font_family">글꼴</string>
+    <string name="font_import">글꼴 가져오기</string>
+    <string name="font_import_failed">글꼴 가져오기 실패</string>
+    <string name="font_import_ok">글꼴을 가져왔습니다</string>
+    <string name="font_remove">글꼴 삭제</string>
+    <string name="font_sans">고딕</string>
+    <string name="font_serif">명조</string>
+    <string name="font_size">글자 크기</string>
+    <string name="group_all">전체</string>
+    <string name="group_read">완독</string>
+    <string name="group_unread">읽지 않음</string>
+    <string name="hint_gamepad">게임패드 및 페이지 넘김 키 지원</string>
+    <string name="hint_import">TXT 및 EPUB 지원</string>
+    <string name="import_book">책 가져오기</string>
+    <string name="import_done">소스 %1$d개를 가져왔습니다</string>
+    <string name="import_file">파일에서</string>
+    <string name="import_source">책 소스 가져오기</string>
+    <string name="importing">소스 가져오는 중…</string>
+    <string name="importing_count">%1$d개 소스 저장 중…</string>
+    <string name="importing_hint">구독을 불러오는 중입니다. 잠시만 기다려 주세요</string>
+    <string msgid="6827826412747255547" name="in_progress">"진행 중"</string>
+    <string msgid="7933458017204019916" name="indeterminate">"일부 선택됨"</string>
+    <string name="invalid_regex">잘못된 정규식입니다</string>
+    <string name="keep_screen_on">읽는 동안 화면 켜짐</string>
+    <string name="language">언어</string>
+    <string name="layout_compact">간결</string>
+    <string name="layout_grid">격자</string>
+    <string name="layout_list">목록</string>
+    <string name="license">GPL-3.0 라이선스</string>
+    <string name="line_spacing">줄 간격</string>
+    <string name="load_more">더 불러오기</string>
+    <string name="loading">불러오는 중…</string>
+    <string msgid="2988463736136100848" name="m3c_bottom_sheet_collapse_description">"하단 시트 접기"</string>
+    <string msgid="1555567894577437024" name="m3c_bottom_sheet_dismiss_description">"하단 시트 닫기"</string>
+    <string msgid="8403354765404029791" name="m3c_bottom_sheet_drag_handle_description">"드래그 핸들"</string>
+    <string msgid="6670819569745899763" name="m3c_bottom_sheet_expand_description">"하단 시트 펼치기"</string>
+    <string msgid="3010635850035863127" name="m3c_bottom_sheet_pane_title">"하단 시트"</string>
+    <string msgid="3990875819916144919" name="m3c_button_group_more_options">"옵션 더보기"</string>
+    <string msgid="8166741421776570875" name="m3c_date_input_headline">"입력한 날짜"</string>
+    <string msgid="229313757840775812" name="m3c_date_input_headline_description">"입력한 날짜: %1$s"</string>
+    <string msgid="6116910750161463197" name="m3c_date_input_invalid_for_pattern">"데이터가 예상 패턴과 일치하지 않음: %1$s"</string>
+    <string msgid="2521768508935305279" name="m3c_date_input_invalid_not_allowed">"데이터 허용 안 됨: %1$s"</string>
+    <string msgid="7052898923934555305" name="m3c_date_input_invalid_year_range">"데이터가 예상 연도 범위(%1$s~%2$s)를 벗어남"</string>
+    <string msgid="2895559812010326913" name="m3c_date_input_label">"날짜"</string>
+    <string msgid="1237013946323089826" name="m3c_date_input_no_input_description">"없음"</string>
+    <string msgid="7306227249789210568" name="m3c_date_input_title">"날짜 선택"</string>
+    <string msgid="7605002211875882969" name="m3c_date_picker_headline">"선택한 날짜"</string>
+    <string msgid="3664277305226978227" name="m3c_date_picker_headline_description">"현재 선택사항: %1$s"</string>
+    <string msgid="8436650776581492840" name="m3c_date_picker_navigate_to_year_description">"%1$s년으로 이동"</string>
+    <string msgid="5811000998184572395" name="m3c_date_picker_no_selection_description">"없음"</string>
+    <string msgid="7813882352367152251" name="m3c_date_picker_scroll_to_earlier_years">"스크롤하여 이전 연도 보기"</string>
+    <string msgid="5727367015496556177" name="m3c_date_picker_scroll_to_later_years">"스크롤하여 이후 연도 보기"</string>
+    <string msgid="1804346892470238807" name="m3c_date_picker_switch_to_calendar_mode">"캘린더 입력 모드로 전환"</string>
+    <string msgid="6328798869762130418" name="m3c_date_picker_switch_to_day_selection">"활성화하여 월 및 일자 변경"</string>
+    <string msgid="2219746470065162704" name="m3c_date_picker_switch_to_input_mode">"텍스트 입력 모드로 전환"</string>
+    <string msgid="7142101321095356500" name="m3c_date_picker_switch_to_next_month">"다음 달로 변경"</string>
+    <string msgid="228438865139394590" name="m3c_date_picker_switch_to_previous_month">"이전 달로 변경"</string>
+    <string msgid="1627411828238538995" name="m3c_date_picker_switch_to_year_selection">"활성화하여 연도 변경"</string>
+    <string msgid="7430790972741451689" name="m3c_date_picker_title">"날짜 선택"</string>
+    <string msgid="3199387177749801575" name="m3c_date_picker_today_description">"오늘"</string>
+    <string msgid="2068382232816991922" name="m3c_date_picker_year_picker_pane_title">"연도 선택 도구 표시"</string>
+    <string msgid="3190049423327661366" name="m3c_date_range_input_invalid_range_input">"잘못된 기간 입력"</string>
+    <string msgid="3148384720560189467" name="m3c_date_range_input_title">"날짜 입력"</string>
+    <string msgid="2138321128465719402" name="m3c_date_range_picker_day_in_range">"범위 내"</string>
+    <string msgid="4947636797751277713" name="m3c_date_range_picker_end_headline">"종료일"</string>
+    <string msgid="602077859540990149" name="m3c_date_range_picker_scroll_to_next_month">"스크롤하여 다음 달 보기"</string>
+    <string msgid="4592174524846109496" name="m3c_date_range_picker_scroll_to_previous_month">"스크롤하여 이전 달 보기"</string>
+    <string msgid="4665981448952749820" name="m3c_date_range_picker_start_headline">"시작일"</string>
+    <string msgid="3134165431120340385" name="m3c_date_range_picker_title">"날짜 선택"</string>
+    <string msgid="7617233117134790350" name="m3c_dialog">"대화상자"</string>
+    <string msgid="3177828188723359358" name="m3c_dropdown_menu_collapsed">"접힘"</string>
+    <string msgid="2360841780724299882" name="m3c_dropdown_menu_expanded">"펼침"</string>
+    <string msgid="8687821690726149911" name="m3c_dropdown_menu_toggle">"전환 드롭다운 메뉴"</string>
+    <string msgid="6072492480528318635" name="m3c_floating_toolbar_collapse">"툴바 접기"</string>
+    <string msgid="6880757017246780255" name="m3c_floating_toolbar_expand">"툴바 펼치기"</string>
+    <string msgid="5546418917311349543" name="m3c_floating_toolbar_more_options">"옵션 더보기"</string>
+    <string msgid="6152806324422087846" name="m3c_search_bar_search">"검색"</string>
+    <string msgid="6152755701819882931" name="m3c_snackbar_dismiss">"닫기"</string>
+    <string msgid="3868801555855510515" name="m3c_snackbar_pane_title">"주의"</string>
+    <string msgid="7655536806087401899" name="m3c_suggestions_available">"아래의 추천 검색어"</string>
+    <string msgid="409352516511718051" name="m3c_time_input_dialog_title">"시간 입력"</string>
+    <string msgid="2786685010796619560" name="m3c_time_picker_am">"오전"</string>
+    <string msgid="7412665527536641863" name="m3c_time_picker_dialog_title">"시간 선택"</string>
+    <string msgid="2349193472625211372" name="m3c_time_picker_hour">"시간"</string>
+    <string msgid="9179527532316922345" name="m3c_time_picker_hour_24h_suffix">"%1$d시간"</string>
+    <string msgid="1097071570318581307" name="m3c_time_picker_hour_error">"시간은 1~12여야 함"</string>
+    <string msgid="7720688108712561777" name="m3c_time_picker_hour_error_24h">"시간은 0~23이어야 함"</string>
+    <string msgid="8876759303332837035" name="m3c_time_picker_hour_selection">"시간 선택"</string>
+    <string msgid="3458167507790628988" name="m3c_time_picker_hour_suffix">"%1$d시 정각"</string>
+    <string msgid="6973808109666874069" name="m3c_time_picker_hour_text_field">"기간(시간)"</string>
+    <string msgid="4313071914266462005" name="m3c_time_picker_minute">"분"</string>
+    <string msgid="8576727470211431214" name="m3c_time_picker_minute_error">"분은 0~59여야 함"</string>
+    <string msgid="4699133535056739733" name="m3c_time_picker_minute_selection">"분 선택"</string>
+    <string msgid="5064177921781937179" name="m3c_time_picker_minute_suffix">"%1$d분"</string>
+    <string msgid="7661234488295443182" name="m3c_time_picker_minute_text_field">"기간(분)"</string>
+    <string msgid="5865171949528594571" name="m3c_time_picker_period_toggle_description">"오전 또는 오후를 선택하세요."</string>
+    <string msgid="6616362054113087709" name="m3c_time_picker_pm">"오후"</string>
+    <string msgid="4323189593686596153" name="m3c_time_picker_toggle_keyboard">"텍스트 입력 모드로 전환"</string>
+    <string msgid="207258581847097723" name="m3c_time_picker_toggle_scroll">"스크롤 모드로 전환"</string>
+    <string msgid="1380272826693645088" name="m3c_time_picker_toggle_touch">"시계 모드로 전환"</string>
+    <string msgid="2459257441039462682" name="m3c_time_scroll_dialog_title">"시간 선택"</string>
+    <string msgid="1805687647081129904" name="m3c_tooltip_long_press_label">"도움말 표시"</string>
+    <string msgid="5460405025248574620" name="m3c_tooltip_pane_description">"도움말"</string>
+    <string msgid="6564222473543418073" name="m3c_wide_navigation_rail_close_rail">"레일 닫기"</string>
+    <string msgid="8350283435461615411" name="m3c_wide_navigation_rail_pane_title">"탐색 레일"</string>
+    <string name="manage_sources">소스 관리</string>
+    <string name="manga">만화</string>
+    <string name="manga_binarize">고대비</string>
+    <string name="manga_dual">두 페이지</string>
+    <string name="manga_fill">화면 채우기</string>
+    <string name="manga_rtl">오른쪽에서 왼쪽</string>
+    <string name="mark_read">완독으로 표시</string>
+    <string name="mark_unread">읽지 않음으로 표시</string>
+    <string name="more">더보기</string>
+    <string name="my">내 서재 설정</string>
+    <string msgid="542007171693138492" name="navigation_menu">"탐색 메뉴"</string>
+    <string name="next_page">다음 페이지</string>
+    <string name="no_bookmarks">아직 책갈피가 없습니다</string>
+    <string name="no_books">책이 없습니다. TXT 또는 EPUB 파일을 가져오세요</string>
+    <string name="no_categories">이 소스에는 탐색 카테고리가 없습니다. 검색을 사용하세요</string>
+    <string name="no_match">일치하는 책이 없습니다</string>
+    <string name="no_more">더 이상 결과가 없습니다</string>
+    <string name="no_results_hint">다른 검색어나 소스를 시도하세요</string>
+    <string name="no_source_parsed">유효한 소스를 찾지 못했습니다</string>
+    <string name="no_sources">책 소스가 없습니다. 먼저 구독을 추가하세요</string>
+    <string msgid="6610465462668679431" name="not_selected">"선택되지 않음"</string>
+    <string name="note">메모</string>
+    <string name="note_hint">이 책에 대한 메모를 입력</string>
+    <string name="ok">확인</string>
+    <string name="page">페이지</string>
+    <string name="paragraph_spacing">문단 간격</string>
+    <string name="preload_chapters">챕터 미리 불러오기</string>
+    <string name="preload_chapters_count">%1$d장</string>
+    <string name="preload_off">끄기</string>
+    <string name="prev_page">이전 페이지</string>
+    <string name="progress">진행률</string>
+    <string msgid="5941395253238309765" name="range_end">"범위 끝"</string>
+    <string msgid="7097486360902471446" name="range_start">"범위 시작"</string>
+    <string name="read">읽기</string>
+    <string name="read_mode">페이지 모드</string>
+    <string name="read_mode_auto">자동</string>
+    <string name="read_mode_dual">두 페이지</string>
+    <string name="read_mode_single">단일 페이지</string>
+    <string name="reader_settings">읽기 옵션</string>
+    <string name="reading_settings">읽기</string>
+    <string name="record">독서 기록</string>
+    <string name="record_chapters">장별 통계</string>
+    <string name="record_empty">아직 독서 기록이 없습니다</string>
+    <string name="record_timeline">타임라인</string>
+    <string name="record_today">오늘</string>
+    <string name="record_total">누적</string>
+    <string name="refresh">새로고침</string>
+    <string name="replace_enable">사용</string>
+    <string name="replace_hint">각 장을 표시하기 전에 적용됩니다</string>
+    <string name="replace_pattern">찾기 (정규식)</string>
+    <string name="replace_rules">정제 및 치환</string>
+    <string name="replace_with">바꾸기</string>
+    <string name="retry">다시 시도</string>
+    <string name="rule_count">규칙 %1$d개</string>
+    <string name="save">저장</string>
+    <string name="search">검색</string>
+    <string name="search_sources">소스 필터</string>
+    <string name="select_all">전체 선택</string>
+    <string msgid="6043586758067023" name="selected">"선택됨"</string>
+    <string name="selected_count">%1$d개 선택</string>
+    <string name="settings">설정</string>
+    <string msgid="2792228137354697160" name="snackbar_pane_title">"주의"</string>
+    <string name="sort">정렬</string>
+    <string name="sort_added">추가한 날짜</string>
+    <string name="sort_progress">진행률</string>
+    <string name="sort_recent">최근 읽은 순</string>
+    <string name="sort_title">제목</string>
+    <string name="source_categories_count">탐색 카테고리 %1$d개</string>
+    <string name="source_disable">비활성화</string>
+    <string name="source_disabled_tag">비활성</string>
+    <string name="source_enable">사용</string>
+    <string name="source_enabled_tag">활성</string>
+    <string name="source_import_hint">Legado 호환 JSON 또는 구독 URL을 붙여넣으세요</string>
+    <string name="source_json_input">소스 JSON</string>
+    <string name="source_label">소스</string>
+    <string name="source_manage">책 소스 관리</string>
+    <string name="source_name">이름</string>
+    <string name="source_none_selected">선택된 소스 없음</string>
+    <string name="source_subscribe">소스 구독</string>
+    <string name="source_summary">활성 %1$d / 전체 %2$d</string>
+    <string name="source_test">테스트</string>
+    <string name="source_test_result">테스트 결과</string>
+    <string name="source_testing">테스트 중…</string>
+    <string name="source_url">소스 주소</string>
+    <string name="stat_books">책</string>
+    <string name="stat_days">일수</string>
+    <string msgid="4139871816613051306" name="state_empty">"비어 있음"</string>
+    <string msgid="5834637030682409883" name="state_off">"사용 안함"</string>
+    <string msgid="1490883874751719580" name="state_on">"사용"</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
+    <string name="subscribe_url_input">구독 URL</string>
+    <string name="success">완료</string>
+    <string msgid="2561197295334830845" name="switch_role">"스위치"</string>
+    <string msgid="1672349317127674378" name="tab">"탭"</string>
+    <string msgid="5946805113151406391" name="template_percent">"<xliff:g id="PERCENTAGE">%1$d</xliff:g>퍼센트"</string>
+    <string name="theme">테마</string>
+    <string name="theme_invert">반전</string>
+    <string name="theme_light">흰 종이</string>
+    <string name="toc">목차</string>
+    <string msgid="3765533235322692011" name="tooltip_description">"도움말"</string>
+    <string msgid="3124740595719787496" name="tooltip_label">"도움말 표시"</string>
+    <string name="unselect_all">선택 해제</string>
+    <string name="update_available">새 버전이 있습니다</string>
+    <string name="update_checking">업데이트 확인 중…</string>
+    <string name="update_download_progress">업데이트 다운로드 중 %1$d%%</string>
+    <string name="update_failed">업데이트 실패</string>
+    <string name="update_grant_permission">설정 열기</string>
+    <string name="update_install_permission">알 수 없는 출처의 설치를 허용해 주세요</string>
+    <string name="update_later">나중에</string>
+    <string name="update_now">지금 업데이트</string>
+    <string name="update_open_page">다운로드 페이지 열기</string>
+    <string name="update_up_to_date">최신 버전입니다</string>
+    <string name="version">버전</string>
+    <string name="version_short">v%1$s</string>
+    <string name="volume_key_turn">볼륨 키로 페이지 넘김</string>
+</resources>

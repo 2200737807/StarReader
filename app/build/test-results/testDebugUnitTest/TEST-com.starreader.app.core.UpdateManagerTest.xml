@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.starreader.app.core.UpdateManagerTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-31T11:50:31.332Z" hostname="xiefengdeMac-mini-1554.local" time="0.015">
+  <properties/>
+  <testcase name="parseVersionCodeFromReleaseNotes" classname="com.starreader.app.core.UpdateManagerTest" time="0.003"/>
+  <testcase name="compareSemanticVersions" classname="com.starreader.app.core.UpdateManagerTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.starreader.app.core.PaginationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-31T11:49:58.309Z" hostname="xiefengdeMac-mini-1554.local" time="0.015">
+  <properties/>
+  <testcase name="tabletDualColumnFillsPageHeight" classname="com.starreader.app.core.PaginationTest" time="0.012"/>
+  <testcase name="cjkWidthIsWiderThanLatin" classname="com.starreader.app.core.PaginationTest" time="0.001"/>
+  <testcase name="tabletSingleColumnFillsPageHeight" classname="com.starreader.app.core.PaginationTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
