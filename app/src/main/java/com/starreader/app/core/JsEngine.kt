@@ -20,8 +20,8 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * 轻量 Rhino 执行环境：为 Legado 书源中的 `@js:` / `<js>` 规则提供脚本能力，
- * 并注入 `java` 桥接对象（ajax / md5Encode / put / get / base64 等常用接口）。
+ * Rhino 执行环境：为 Legado 书源中的 `@js:` / `<js>` / `jsLib` 提供脚本能力，
+ * 并注入 `java` 桥接对象（ajax / md5Encode / put / get / getVariable 等）。
  */
 object JsEngine {
 
@@ -39,6 +39,7 @@ object JsEngine {
         code: String,
         bindings: Map<String, Any?>,
         store: MutableMap<String, String>,
+        jsLib: String = "",
     ): Any? {
         val cx = factory.enterContext()
         try {
@@ -48,6 +49,7 @@ object JsEngine {
             bridge.setParentScope(scope)
             if (originalJava is Scriptable) bridge.setPrototype(originalJava)
             ScriptableObject.putProperty(scope, "java", bridge)
+            ScriptableObject.putProperty(scope, "source", bridge)
             for ((key, value) in bindings) {
                 val js = when (value) {
                     null -> null
@@ -56,7 +58,8 @@ object JsEngine {
                 }
                 ScriptableObject.putProperty(scope, key, js)
             }
-            val result = cx.evaluateString(scope, code, "starreader", 1, null)
+            val script = if (jsLib.isBlank()) code else "$jsLib\n$code"
+            val result = cx.evaluateString(scope, script, "starreader", 1, null)
             return convert(cx, scope, result)
         } finally {
             Context.exit()
@@ -121,8 +124,23 @@ object JsEngine {
                 value
             }
             define("get") { args -> store[argText(args, 0)] ?: "" }
+            // 原项目 BaseSource.getVariable()：优先返回发现页传入的临时变量（分类 args）
+            define("getVariable") { args ->
+                store["__temporaryVariable"]?.takeIf { it.isNotBlank() }
+                    ?: store["__sourceVariable"] ?: ""
+            }
+            define("putVariable") { args ->
+                val value = argText(args, 0)
+                store["__sourceVariable"] = value
+                value
+            }
+            define("setVariable") { args -> argText(args, 0).also { store["__sourceVariable"] = it } }
             define("md5Encode") { args -> md5(argText(args, 0)) }
             define("md5Encode16") { args -> md5(argText(args, 0)).substring(8, 24) }
+            define("sha256Encode") { args ->
+                val digest = MessageDigest.getInstance("SHA-256").digest(argText(args, 0).toByteArray(Charsets.UTF_8))
+                digest.joinToString("") { "%02x".format(it.toInt() and 0xFF) }
+            }
             define("base64Encode") { args ->
                 Base64.getEncoder().encodeToString(argText(args, 0).toByteArray(Charsets.UTF_8))
             }
@@ -132,6 +150,9 @@ object JsEngine {
             define("base64DecodeToByteArray") { args ->
                 val bytes = runCatching { Base64.getDecoder().decode(argText(args, 0)) }.getOrDefault(ByteArray(0))
                 Context.javaToJS(bytes, scope)
+            }
+            define("base64EncodeToString") { args ->
+                Base64.getEncoder().encodeToString(argBytes(args, 0))
             }
             define("hexDecodeToByteArray") { args ->
                 val hex = argText(args, 0).trim()
@@ -151,11 +172,11 @@ object JsEngine {
                 val time = argText(args, 0).toLongOrNull() ?: 0L
                 SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date(time))
             }
+            define("getString") { args -> resolvePath(argText(args, 0)) }
             define("htmlFormat") { args -> argText(args, 0) }
             define("log") { args -> argText(args, 0) }
             define("toast") { args -> argText(args, 0) }
-            define("getCookie") { args -> "" }
-            define("getString") { args -> "" }
+            define("getCookie") { args -> store["__cookie"] ?: "" }
         }
 
         override fun getClassName(): String = "JavaBridge"
@@ -167,14 +188,48 @@ object JsEngine {
 
                 override fun getFunctionName(): String = name
             }
+            function.setParentScope(scope)
             put(name, this, function)
+        }
+
+        private fun resolvePath(path: String): String {
+            val result = ScriptableObject.getProperty(scope, "result") ?: return ""
+            val text = when (result) {
+                is Wrapper -> asString(result.unwrap())
+                else -> asString(result)
+            }
+            if (path.isBlank()) return text
+            val element = runCatching {
+                var current = kotlinx.serialization.json.Json.parseToJsonElement(text)
+                for (segment in path.trim().trimStart('$', '.').split('.')) {
+                    val key = segment.substringBefore('[')
+                    if (key.isNotBlank()) {
+                        current = (current as? kotlinx.serialization.json.JsonObject)?.get(key)
+                            ?: return@runCatching null
+                    }
+                    val index = Regex("\\[(\\d+)\\]").find(segment)?.groupValues?.get(1)?.toIntOrNull()
+                    if (index != null) {
+                        current = (current as? kotlinx.serialization.json.JsonArray)?.getOrNull(index)
+                            ?: return@runCatching null
+                    }
+                }
+                current
+            }.getOrNull()
+            return when (element) {
+                null -> ""
+                is kotlinx.serialization.json.JsonPrimitive -> element.content
+                else -> element.toString()
+            }
         }
 
         private fun ajax(args: Array<Any?>): Any? {
             val raw = argText(args, 0)
             if (raw.isBlank()) return ""
             return runCatching { SourceEngine.blockingRequest(raw, store) }
-                .getOrElse { it.message ?: "" }
+                .getOrElse { error ->
+                    store["__lastAjaxError"] = "${error.message ?: "ajax failed"} · ${raw.substringBefore(",")}"
+                    ""
+                }
         }
     }
 }

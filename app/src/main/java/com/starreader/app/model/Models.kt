@@ -56,12 +56,18 @@ data class BookSource(
     val chapterUrlSelector: String = "a[href]",
     val contentSelector: String = "",
     val headers: Map<String, String> = emptyMap(),
+    val jsLib: String = "",
+    val headerRule: String = "",
+    val bookUrlPattern: String = "",
+    val bookInfoInit: String = "",
+    val enabledExplore: Boolean = true,
 )
 
 @Serializable
 data class ExploreCategory(
     val name: String,
     val url: String,
+    val args: String = "",
 )
 
 @Serializable

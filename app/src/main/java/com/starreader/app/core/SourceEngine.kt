@@ -12,6 +12,9 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import okhttp3.Cookie
+import okhttp3.CookieJar
+import okhttp3.HttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -58,10 +61,32 @@ private class EvalCtx(
     val store: MutableMap<String, String> = storeFor(source.url),
 )
 
+/** 书源常依赖 WAF/登录 Cookie（enabledCookieJar），按域名内存持久化。 */
+private val cookieJar = object : CookieJar {
+    private val jar = ConcurrentHashMap<String, MutableList<Cookie>>()
+    override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
+        if (cookies.isEmpty()) return
+        val bucket = jar.getOrPut(url.host) { mutableListOf() }
+        synchronized(bucket) {
+            bucket.removeAll { old -> cookies.any { it.name == old.name && it.path == old.path && it.domain == old.domain } }
+            bucket.addAll(cookies)
+        }
+    }
+    override fun loadForRequest(url: HttpUrl): List<Cookie> {
+        val bucket = jar[url.host] ?: return emptyList()
+        val now = System.currentTimeMillis()
+        return synchronized(bucket) {
+            bucket.removeAll { it.expiresAt < now }
+            bucket.filter { it.expiresAt >= now }
+        }
+    }
+}
+
 private val client = OkHttpClient.Builder()
     .connectTimeout(10, TimeUnit.SECONDS)
     .readTimeout(20, TimeUnit.SECONDS)
     .followRedirects(true)
+    .cookieJar(cookieJar)
     .build()
 
 private val parser = Json { ignoreUnknownKeys = true }
@@ -128,6 +153,37 @@ object SourceEngine {
         execute(RequestSpec(url), emptyMap(), "")
     }
 
+    /** 等价于原项目 AnalyzeUrl.initUrl()：执行 @js:/<js>、模板、相对地址解析与选项保留。 */
+    private fun evalUrl(source: BookSource, raw: String, ctx: EvalCtx, content: Content): String {
+        var url = raw.trim()
+        if (url.isEmpty()) return ""
+        if (url.startsWith("@js:") || url.startsWith("<js>")) {
+            url = JsEngine.asString(runJs(url, content, ctx)).trim()
+        }
+        if (url.contains("{{")) url = fillTemplates(url, content, ctx)
+        if (url.isBlank()) return ""
+        return resolveWithOptions(source.url, url)
+    }
+
+    /** 书源 header 支持静态 JSON、@js:/<js> 动态规则，与原项目 BaseSource.getHeaderMap 对齐。 */
+    private fun evalHeaders(source: BookSource, ctx: EvalCtx, content: Content): Map<String, String> {
+        val merged = LinkedHashMap<String, String>(source.headers)
+        val rule = source.headerRule.trim()
+        if (rule.isNotEmpty()) {
+            val json = when {
+                rule.startsWith("@js:") || rule.startsWith("<js>") ->
+                    JsEngine.asString(runJs(rule, content, ctx)).trim()
+                else -> rule
+            }
+            merged.putAll(parseHeadersJson(json))
+        }
+        val stored = ctx.store["headers"]
+        if (stored != null && stored != source.headerRule) {
+            merged.putAll(parseHeadersJson(stored))
+        }
+        return merged.filterValues { !it.contains("@js", ignoreCase = true) && it.isNotBlank() }
+    }
+
     private fun detectCharset(bytes: ByteArray): Charset {
         val head = String(bytes, 0, minOf(bytes.size, 2048), Charsets.ISO_8859_1)
         val match = Regex("charset\\s*=\\s*[\"']?([A-Za-z0-9_\\-]+)", RegexOption.IGNORE_CASE).find(head)
@@ -177,57 +233,61 @@ object SourceEngine {
 
     // ---------------------------------------------------------------- 发现分类
 
-    /** 解析书源 exploreUrl，得到发现页分类列表。支持 分类名::地址 每行一条、&& 分隔多地址与 JSON 数组。 */
+    /** 解析书源 exploreUrl，等价于原项目 BookSource.exploreKinds()：支持 @js:/<js> 动态生成、JSON 数组与 名称::地址&&...。 */
     fun exploreCategories(source: BookSource): List<ExploreCategory> {
         val raw = source.exploreUrl.trim()
         if (raw.isBlank()) return emptyList()
+        val ctx = EvalCtx(source, source.url)
+        val empty = Content("", source.url)
+        val ruleText = when {
+            raw.startsWith("<js>") -> {
+                val end = raw.lastIndexOf("</js>")
+                val js = if (end > 4) raw.substring(4, end) else raw.substring(4)
+                runCatching { JsEngine.asString(runJs(js, empty, ctx)) }.getOrDefault("").trim()
+            }
+            raw.startsWith("@js:") ->
+                runCatching { JsEngine.asString(runJs(raw.removePrefix("@js:"), empty, ctx)) }.getOrDefault("").trim()
+            else -> raw
+        }
+        if (ruleText.isBlank()) return emptyList()
         val result = mutableListOf<ExploreCategory>()
 
-        if (raw.startsWith("[")) {
-            val array = runCatching { parser.parseToJsonElement(raw) as? JsonArray }.getOrNull()
+        if (ruleText.startsWith("[")) {
+            val array = runCatching { parser.parseToJsonElement(ruleText) as? JsonArray }.getOrNull()
             if (array != null) {
                 for (item in array) {
                     val obj = item as? JsonObject ?: continue
-                    val name = ((obj["title"] ?: obj["name"]) as? JsonPrimitive)?.content?.trim().orEmpty()
-                    val link = ((obj["url"] ?: obj["link"]) as? JsonPrimitive)?.content?.trim().orEmpty()
+                    fun field(vararg keys: String): String {
+                        for (key in keys) {
+                            val value = (obj[key] as? JsonPrimitive)?.content?.trim().orEmpty()
+                            if (value.isNotBlank()) return value
+                        }
+                        return ""
+                    }
+                    val name = field("title", "name")
+                    val link = field("url", "link")
+                    val args = field("args", "variable")
                     if (link.isNotBlank()) {
-                        result.add(ExploreCategory(name.ifBlank { "分类" }, resolveWithOptions(source.url, link)))
+                        result.add(ExploreCategory(name.ifBlank { "分类" }, resolveWithOptions(source.url, link), args))
                     }
                 }
-                if (result.isNotEmpty()) return result.distinctBy { it.name to it.url }
+                if (result.isNotEmpty()) return result.distinctBy { it.name to it.url to it.args }
             }
         }
 
-        for (line in raw.split(Regex("\\r?\\n")).map { it.trim() }.filter { it.isNotBlank() }) {
+        for (line in ruleText.split(Regex("(?:&&|\\r?\\n)+")).map { it.trim() }.filter { it.isNotBlank() }) {
             val sep = line.indexOf("::")
             if (sep > 0) {
                 val name = line.substring(0, sep).trim()
-                val chunks = line.substring(sep + 2).split("&&").map { it.trim() }.filter { it.isNotBlank() }
-                // 同一分类多个地址时逐条加入；若 && 后仍是 "名称::地址" 则视为独立分类
-                if (chunks.any { it.contains("::") }) {
-                    for (chunk in chunks) {
-                        val inner = chunk.indexOf("::")
-                        if (inner > 0) {
-                            val n = chunk.substring(0, inner).trim()
-                            val link = chunk.substring(inner + 2).trim()
-                            if (link.isNotBlank()) result.add(ExploreCategory(n, resolveWithOptions(source.url, link)))
-                        }
-                    }
-                } else {
-                    chunks.forEachIndexed { index, link ->
-                        result.add(
-                            ExploreCategory(
-                                if (index == 0) name else "$name·${index + 1}",
-                                resolveWithOptions(source.url, link),
-                            ),
-                        )
-                    }
+                val link = line.substring(sep + 2).trim()
+                if (link.isNotBlank()) {
+                    result.add(ExploreCategory(name, resolveWithOptions(source.url, link)))
                 }
             } else if (line.startsWith("http://") || line.startsWith("https://")) {
                 result.add(ExploreCategory(line, resolve(source.url, line)))
             }
         }
-        return result.distinctBy { it.name to it.url }
+        return result.distinctBy { it.name to it.url to it.args }
     }
 
     // ---------------------------------------------------------------- 搜索 / 发现 / 目录 / 正文
@@ -239,22 +299,28 @@ object SourceEngine {
             val encoded = runCatching { URLEncoder.encode(keyword, "UTF-8") }.getOrDefault(keyword)
             val ctx = EvalCtx(source, source.url, page = 1, key = keyword, encodedKey = encoded)
             val empty = Content("", source.url)
-            val rawUrl = evalString(template, empty, ctx).trim()
+            val rawUrl = evalUrl(source, template, ctx, empty)
             if (rawUrl.isBlank()) return@withContext emptyList()
             val spec = splitSpec(rawUrl)
-            val body = execute(spec, source.headers, source.url)
+            val body = execute(spec, evalHeaders(source, ctx, empty), source.url)
             val content = parseContent(body, spec.url)
-            parseList(content, source, ctx, explore = false)
+            val list = parseList(content, source, ctx, explore = false)
+            if (list.isEmpty() && !ctx.store["__lastAjaxError"].isNullOrBlank()) {
+                throw IllegalStateException(ctx.store["__lastAjaxError"])
+            }
+            list
         }
 
     suspend fun explore(source: BookSource, category: ExploreCategory, page: Int = 1): List<SearchResult> =
         withContext(Dispatchers.IO) {
             val ctx = EvalCtx(source, source.url, page = page)
+            if (category.args.isNotBlank()) ctx.store["__temporaryVariable"] = category.args
             val empty = Content("", source.url)
-            val filled = evalString(category.url, empty, ctx).trim().ifBlank { category.url }
+            val filled = evalUrl(source, category.url, ctx, empty)
+            if (filled.isBlank()) return@withContext emptyList()
             val spec = splitSpec(filled)
             var fetchError: String? = null
-            val body = runCatching { execute(spec, source.headers, source.url) }
+            val body = runCatching { execute(spec, evalHeaders(source, ctx, empty), source.url) }
                 .onFailure { fetchError = it.message ?: "HTTP error" }
                 .getOrDefault("")
             val content = parseContent(body, spec.url)
@@ -264,8 +330,13 @@ object SourceEngine {
                 if (fetchError != null) throw IllegalStateException("$fetchError · ${spec.url}")
                 throw e
             }
-            if (list.isEmpty() && fetchError != null && content.json == null && source.exploreBookListSelector.isBlank()) {
-                throw IllegalStateException("$fetchError · ${spec.url}")
+            // 发现页常见「伪分类地址 + <js> java.ajax 真实接口」：JS 失败时给出明确原因，不静默显示 0
+            if (list.isEmpty()) {
+                val ajaxError = ctx.store["__lastAjaxError"]
+                if (!ajaxError.isNullOrBlank()) throw IllegalStateException(ajaxError)
+                if (fetchError != null && content.json == null && source.exploreBookListSelector.isBlank()) {
+                    throw IllegalStateException("$fetchError · ${spec.url}")
+                }
             }
             list
         }
@@ -286,21 +357,28 @@ object SourceEngine {
     suspend fun chapters(source: BookSource, bookUrl: String): List<Chapter> =
         withContext(Dispatchers.IO) {
             val ctx = EvalCtx(source, bookUrl)
-            // 先取书籍详情，供 tocUrl 与 @put 变量使用
+            val empty = Content("", source.url)
+            // 先取书籍详情，供 init 下钻、tocUrl 与 @put 变量使用
             val bookSpec = splitSpec(bookUrl)
-            val bookBody = runCatching { execute(bookSpec, source.headers, source.url) }.getOrDefault("")
-            val bookContent = parseContent(bookBody, bookSpec.url)
+            val bookBody = runCatching { execute(bookSpec, evalHeaders(source, ctx, empty), source.url) }.getOrDefault("")
+            var bookContent = parseContent(bookBody, bookSpec.url)
+            if (source.bookInfoInit.isNotBlank()) {
+                val initResult = runCatching { evalString(source.bookInfoInit, bookContent, ctx) }.getOrDefault("")
+                if (initResult.isNotBlank() && initResult != bookContent.text) {
+                    bookContent = parseContent(initResult, bookSpec.url)
+                }
+            }
             if (source.bookNameSelector.isNotBlank()) {
                 runCatching { evalString(source.bookNameSelector, bookContent, ctx) }
             }
             var tocUrl = if (source.tocUrl.isNotBlank()) {
-                runCatching { evalString(source.tocUrl, bookContent, ctx) }.getOrDefault("").trim()
+                runCatching { evalUrl(source, source.tocUrl, ctx, bookContent) }.getOrDefault("").trim()
             } else {
                 ""
             }
             if (tocUrl.isBlank()) tocUrl = bookUrl
             val tocSpec = splitSpec(tocUrl)
-            val tocBody = execute(tocSpec, source.headers, source.url)
+            val tocBody = execute(tocSpec, evalHeaders(source, ctx, empty), source.url)
             val tocContent = parseContent(tocBody, tocSpec.url)
             if (source.chapterListSelector.isBlank()) return@withContext emptyList()
             val items = evalList(source.chapterListSelector, tocContent, ctx)
@@ -309,15 +387,16 @@ object SourceEngine {
                 val title = evalString(source.chapterNameSelector, item, ctx).trim()
                     .ifBlank { "Chapter ${index + 1}" }
                 val link = evalString(source.chapterUrlSelector, item, ctx).trim()
-                if (link.isBlank()) null else Chapter(title, resolve(base, link), index)
+                if (link.isBlank()) null else Chapter(title, resolveWithOptions(base, link), index)
             }.distinctBy { it.url }
         }
 
     suspend fun chapterContent(source: BookSource, chapterUrl: String): String =
         withContext(Dispatchers.IO) {
             val ctx = EvalCtx(source, chapterUrl)
+            val empty = Content("", source.url)
             val spec = splitSpec(chapterUrl)
-            val body = runCatching { execute(spec, source.headers, source.url) }.getOrDefault("")
+            val body = runCatching { execute(spec, evalHeaders(source, ctx, empty), source.url) }.getOrDefault("")
             val content = parseContent(body, spec.url)
             val selector = source.contentSelector.ifBlank { "body" }
             val raw = evalString(selector, content, ctx)
@@ -512,8 +591,9 @@ object SourceEngine {
             "key" to ctx.key,
             "resultJson" to (content.json?.toString() ?: ""),
             "resultText" to content.text,
+            "infoMap" to ctx.store,
         )
-        return JsEngine.eval(prelude + expanded, bindings, ctx.store)
+        return JsEngine.eval(prelude + expanded, bindings, ctx.store, ctx.source.jsLib)
     }
 
     /** 极简算术求值器，支持 + - * / % 与括号。 */
@@ -695,12 +775,11 @@ object SourceEngine {
         for (item in items) {
             val title = evalString(nameRule, item, ctx).trim()
             if (title.isBlank()) continue
-            val link = evalString(urlRule, item, ctx).trim()
-            if (link.isBlank()) continue
-            val absolute = resolve(content.baseUrl, link)
+            val link = evalString(urlRule, item, ctx).trim().ifBlank { content.baseUrl }
+            val absolute = resolveWithOptions(content.baseUrl, link)
             if (!absolute.startsWith("http")) continue
             val coverRaw = if (coverRule.isBlank()) "" else evalString(coverRule, item, ctx).trim()
-            val cover = if (coverRaw.isBlank()) "" else resolve(content.baseUrl, coverRaw)
+            val cover = if (coverRaw.isBlank()) "" else resolveWithOptions(content.baseUrl, coverRaw)
             results.add(
                 SearchResult(
                     title = title,
@@ -750,6 +829,11 @@ object SourceEngine {
             chapterUrlSelector = nested("ruleToc", "chapterUrl").ifBlank { str("chapterUrlSelector") },
             contentSelector = nested("ruleContent", "content").ifBlank { str("contentSelector") },
             headers = parseHeaders(obj["header"]),
+            headerRule = str("header"),
+            jsLib = str("jsLib"),
+            bookUrlPattern = str("bookUrlPattern"),
+            bookInfoInit = nested("ruleBookInfo", "init"),
+            enabledExplore = (obj["enabledExplore"] as? JsonPrimitive)?.content?.toBooleanStrictOrNull() ?: true,
         )
     }
 
