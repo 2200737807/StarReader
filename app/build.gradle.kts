@@ -15,8 +15,8 @@ android {
         applicationId = "com.starreader.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 7
-        versionName = "2.3.3"
+        versionCode = 8
+        versionName = "2.3.4"
         resourceConfigurations += listOf("zh-rCN", "zh-rTW", "zh-rHK", "en", "ja", "ko")
     }
 

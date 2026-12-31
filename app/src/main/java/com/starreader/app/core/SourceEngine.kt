@@ -194,6 +194,7 @@ object SourceEngine {
             "key" to ctx.key,
             "result" to body,
             "resultText" to body,
+            "src" to body,
             "infoMap" to ctx.store,
         )
         return runCatching {
@@ -638,6 +639,7 @@ object SourceEngine {
             "key" to ctx.key,
             "resultJson" to (content.json?.toString() ?: ""),
             "resultText" to content.text,
+            "src" to content.text,
             "infoMap" to ctx.store,
         )
         return JsEngine.eval(prelude + expanded, bindings, ctx.store, ctx.source.jsLib)
