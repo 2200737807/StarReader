@@ -37,5 +37,17 @@ class RealSourceDiagnosticTest {
         }
         println("DIAG qimao books=${books.size}")
         books.take(3).forEach { println("DIAG qimao book ${it.title} | ${it.author} | ${it.url}") }
+
+        val probes = listOf("番茄小说（优+++）", "晋江文学（优+++）", "起点中文（优++）", "得间小说（优+++）", "得奇小说（优+++）")
+        for (name in probes) {
+            val s = sources.firstOrNull { it.name == name } ?: continue
+            val c = runCatching { SourceEngine.exploreCategories(s) }.getOrDefault(emptyList()).firstOrNull() ?: continue
+            val r = runCatching { SourceEngine.explore(s, c, 1) }.getOrElse {
+                println("DIAG probe $name error=${it.message}")
+                emptyList()
+            }
+            println("DIAG probe $name cat=${c.name} books=${r.size}")
+            r.take(2).forEach { println("DIAG probe book ${it.title} | ${it.author} | ${it.url}") }
+        }
     }
 }
