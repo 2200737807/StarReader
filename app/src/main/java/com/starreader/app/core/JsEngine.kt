@@ -58,8 +58,9 @@ object JsEngine {
                 }
                 ScriptableObject.putProperty(scope, key, js)
             }
-            // 容错：个别书源把 <js> 包裹一起传入脚本执行，剥离标签避免语法错误
+            // 容错：剥离调用方可能传入的 @js: / <js> 规则包裹，避免非法字符导致语法错误
             var clean = code.trim()
+            if (clean.startsWith("@js:")) clean = clean.removePrefix("@js:").trim()
             if (clean.startsWith("<js>")) {
                 val end = clean.lastIndexOf("</js>")
                 clean = if (end > 4) clean.substring(4, end).trim() else clean.removePrefix("<js>").trim()
@@ -183,6 +184,9 @@ object JsEngine {
             define("log") { args -> argText(args, 0) }
             define("toast") { args -> argText(args, 0) }
             define("getCookie") { args -> store["__cookie"] ?: "" }
+            // 原项目 BaseSource 登录态接口；无登录 UI 时返回空串
+            define("getLoginInfo") { args -> "" }
+            define("getLoginHeader") { args -> "" }
         }
 
         override fun getClassName(): String = "JavaBridge"

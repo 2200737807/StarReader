@@ -42,6 +42,7 @@ private data class RequestSpec(
     val body: String = "",
     val charset: String = "",
     val headers: Map<String, String> = emptyMap(),
+    val bodyJs: String = "",
 )
 
 /** 规则求值的内容载体：HTML 文档节点或 JSON 数据。 */
@@ -184,6 +185,22 @@ object SourceEngine {
         return merged.filterValues { !it.contains("@js", ignoreCase = true) && it.isNotBlank() }
     }
 
+    /** 处理 URL 选项 bodyJs：与原项目 AnalyzeUrl.evalJS(bodyJs, result = body) 一致，result 为响应体字符串。 */
+    private fun postProcess(spec: RequestSpec, body: String, ctx: EvalCtx): String {
+        if (spec.bodyJs.isBlank() || body.isBlank()) return body
+        val bindings = mapOf(
+            "baseUrl" to spec.url,
+            "page" to ctx.page,
+            "key" to ctx.key,
+            "result" to body,
+            "resultText" to body,
+            "infoMap" to ctx.store,
+        )
+        return runCatching {
+            JsEngine.asString(JsEngine.eval(spec.bodyJs, bindings, ctx.store, ctx.source.jsLib))
+        }.getOrDefault(body)
+    }
+
     private fun detectCharset(bytes: ByteArray): Charset {
         val head = String(bytes, 0, minOf(bytes.size, 2048), Charsets.ISO_8859_1)
         val match = Regex("charset\\s*=\\s*[\"']?([A-Za-z0-9_\\-]+)", RegexOption.IGNORE_CASE).find(head)
@@ -302,7 +319,7 @@ object SourceEngine {
             val rawUrl = evalUrl(source, template, ctx, empty)
             if (rawUrl.isBlank()) return@withContext emptyList()
             val spec = splitSpec(rawUrl)
-            val body = execute(spec, evalHeaders(source, ctx, empty), source.url)
+            val body = postProcess(spec, execute(spec, evalHeaders(source, ctx, empty), source.url), ctx)
             val content = parseContent(body, spec.url)
             val list = parseList(content, source, ctx, explore = false)
             if (list.isEmpty() && !ctx.store["__lastAjaxError"].isNullOrBlank()) {
@@ -320,9 +337,13 @@ object SourceEngine {
             if (filled.isBlank()) return@withContext emptyList()
             val spec = splitSpec(filled)
             var fetchError: String? = null
-            val body = runCatching { execute(spec, evalHeaders(source, ctx, empty), source.url) }
-                .onFailure { fetchError = it.message ?: "HTTP error" }
-                .getOrDefault("")
+            val body = postProcess(
+                spec,
+                runCatching { execute(spec, evalHeaders(source, ctx, empty), source.url) }
+                    .onFailure { fetchError = it.message ?: "HTTP error" }
+                    .getOrDefault(""),
+                ctx,
+            )
             val content = parseContent(body, spec.url)
             val list = try {
                 parseList(content, source, ctx, explore = true)
@@ -364,7 +385,11 @@ object SourceEngine {
             val empty = Content("", source.url)
             // 先取书籍详情，供 init 下钻、tocUrl 与 @put 变量使用
             val bookSpec = splitSpec(bookUrl)
-            val bookBody = runCatching { execute(bookSpec, evalHeaders(source, ctx, empty), source.url) }.getOrDefault("")
+            val bookBody = postProcess(
+                bookSpec,
+                runCatching { execute(bookSpec, evalHeaders(source, ctx, empty), source.url) }.getOrDefault(""),
+                ctx,
+            )
             var bookContent = parseContent(bookBody, bookSpec.url)
             if (source.bookInfoInit.isNotBlank()) {
                 val initResult = runCatching { evalString(source.bookInfoInit, bookContent, ctx) }.getOrDefault("")
@@ -382,7 +407,7 @@ object SourceEngine {
             }
             if (tocUrl.isBlank()) tocUrl = bookUrl
             val tocSpec = splitSpec(tocUrl)
-            val tocBody = execute(tocSpec, evalHeaders(source, ctx, empty), source.url)
+            val tocBody = postProcess(tocSpec, execute(tocSpec, evalHeaders(source, ctx, empty), source.url), ctx)
             val tocContent = parseContent(tocBody, tocSpec.url)
             if (source.chapterListSelector.isBlank()) return@withContext emptyList()
             val items = evalList(source.chapterListSelector, tocContent, ctx)
@@ -400,7 +425,11 @@ object SourceEngine {
             val ctx = EvalCtx(source, chapterUrl)
             val empty = Content("", source.url)
             val spec = splitSpec(chapterUrl)
-            val body = runCatching { execute(spec, evalHeaders(source, ctx, empty), source.url) }.getOrDefault("")
+            val body = postProcess(
+                spec,
+                runCatching { execute(spec, evalHeaders(source, ctx, empty), source.url) }.getOrDefault(""),
+                ctx,
+            )
             val content = parseContent(body, spec.url)
             val selector = source.contentSelector.ifBlank { "body" }
             val raw = evalString(selector, content, ctx)
@@ -537,6 +566,15 @@ object SourceEngine {
         if (rule.startsWith("@js:")) {
             val out = JsEngine.asString(runJs(rule.removePrefix("@js:"), content, ctx)).trim()
             // 形如 url,<headers> 的结果在 headers 为空时会残留尾逗号
+            return if (out.startsWith("http") && out.endsWith(",")) out.dropLast(1) else out
+        }
+        // 原项目 splitSourceRule：支持「选择器@js:模板」组合规则
+        val inlineJs = rule.indexOf("@js:")
+        if (inlineJs > 0) {
+            val left = rule.substring(0, inlineJs).trim()
+            val js = rule.substring(inlineJs + 4).trim()
+            val base = if (left.isEmpty()) "" else evalStringCore(left, content, ctx)
+            val out = JsEngine.asString(runJs(js, Content(base, content.baseUrl), ctx)).trim()
             return if (out.startsWith("http") && out.endsWith(",")) out.dropLast(1) else out
         }
 
@@ -900,6 +938,7 @@ object SourceEngine {
                 body = str("body"),
                 charset = str("charset"),
                 headers = headers,
+                bodyJs = str("bodyJs"),
             )
         }.getOrDefault(RequestSpec(url))
     }

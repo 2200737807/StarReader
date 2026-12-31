@@ -34,6 +34,23 @@ class SourceCompatibilityTest {
     }
 
     @Test
+    fun inlineJsRuleAndLoginInfoBridgeWork() {
+        val html = """<div class="item"><a href="/book/123">书名</a></div>"""
+        val out = SourceEngine.debugEvalString(
+            "class.item > a@href@js:`https://example.com/api${'$'}{result}`",
+            html,
+            "https://example.com/",
+        )
+        assertEquals("https://example.com/api/book/123", out)
+        val login = SourceEngine.debugEvalString(
+            "@js: source.getLoginInfo() + '|' + String(java.getVariable())",
+            "",
+            "https://example.com/",
+        )
+        assertEquals("|", login)
+    }
+
+    @Test
     fun staticJsonCategoriesKeepArgs() {
         val source = BookSource(
             url = "https://api-bc.wtzw.com#",
